@@ -38,7 +38,7 @@ interface ResumenTicketEnviado {
   personaACargo: string;
 }
 
-const WHATSAPP_CONTACTO_ESTUDIO = '56900000000';
+const WHATSAPP_CONTACTO_ESTUDIO = '56956568470';
 
 const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
   {
