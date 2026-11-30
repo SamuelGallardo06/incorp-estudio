@@ -1,163 +1,338 @@
-export interface CampoEspecifico {
-  id: string;
-  label: string;
-  tipo: 'select' | 'text';
-  placeholder?: string;
-  opciones?: string[];
+export type CategoriaServicio =
+  | 'Construcción'
+  | 'Servicios de Hogar'
+  | 'Ventanas'
+  | 'Regularizaciones'
+  | 'Jardinería'
+  | 'Asesorías e Inspecciones';
+
+export interface InfoCategoria {
+  id: CategoriaServicio;
+  etiquetaCorta: string;
+  descripcion: string;
+  normativa: string[];
 }
 
 export interface ServicioCatalogo {
   id: string;
-  categoria: 'Construcción' | 'Hogar, Muebles y Calefont' | 'Ventanas' | 'Regularizaciones y Alcantarillado';
+  categoria: CategoriaServicio;
   titulo: string;
   subtitulo: string;
-  detalleLargo: string;
-  incluye: string[];
-  imagen: string;
-  tono: 'azul' | 'naranjo';
-  camposExtra: CampoEspecifico[];
+  descripcion: string;
+  normativa: string[];
 }
 
-export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
+export const CATEGORIAS_INFO: InfoCategoria[] = [
   {
-    id: 'construccion-general',
-    categoria: 'Construcción',
-    titulo: 'Construcción en general',
-    subtitulo: 'Obras, cierres, radieres y trabajos integrales',
-    detalleLargo: 'Ejecución de obras civiles menores y mayores, radieres, cierres perimetrales y estructuras completas.',
-    incluye: ['Visita de evaluación técnica', 'Cubicaciones y planificación', 'Ejecución con maestros especializados'],
-    imagen: '/img2.jpeg',
-    tono: 'azul',
-    camposExtra: [
-      { id: 'tipoObra', label: 'Tipo de obra', tipo: 'select', opciones: ['Obra nueva', 'Radier / Loza', 'Cierre perimetral', 'Remodelación', 'Otro'] },
-      { id: 'metros', label: 'Superficie aproximada (m²)', tipo: 'text', placeholder: 'Ej: 25 m² aprox.' },
-      { id: 'materiales', label: '¿Cuentas con materiales?', tipo: 'select', opciones: ['Necesito presupuesto con materiales', 'Ya tengo los materiales', 'A evaluar en visita'] },
+    id: 'Construcción',
+    etiquetaCorta: 'Construcción',
+    descripcion:
+      'Realizamos obras de construcción y remodelación de viviendas y locales comerciales, desde ampliaciones y mejoras estructurales hasta obras nuevas menores, siempre bajo normativa vigente y con responsabilidad técnica.',
+    normativa: [
+      'Ley General de Urbanismo y Construcciones (LGUC – DFL 458) y Ordenanza General de Urbanismo y Construcciones (OGUC – DS 47): marco general que regula permisos de edificación, habitabilidad, seguridad estructural, accesibilidad y recepción de obras ante la Dirección de Obras Municipales (DOM).',
+      'NCh 433: Diseño sísmico de edificios (obligatoria para cálculo estructural).',
+      'Cualquier obra que modifique estructura o aumente la superficie construida requiere permiso de edificación y recepción definitiva de la DOM.',
     ],
   },
   {
-    id: 'ampliaciones-albanileria',
-    categoria: 'Construcción',
-    titulo: 'Ampliaciones y albañilería',
-    subtitulo: 'Muros, tabiquería, revestimientos y terminaciones',
-    detalleLargo: 'Ampliación de habitaciones, quinchos, muros de albañilería, tabiquería y terminaciones interiores o exteriores.',
-    incluye: ['Levantamiento en terreno', 'Obra gruesa y terminaciones', 'Asesoría en materialidad'],
-    imagen: '/img3.jpeg',
-    tono: 'azul',
-    camposExtra: [
-      { id: 'tipoAmpliacion', label: 'Tipo de trabajo', tipo: 'select', opciones: ['Ampliación de vivienda', 'Quincho / Terraza', 'Tabiquería / Muros', 'Revestimiento / Fachada'] },
-      { id: 'metros', label: 'Metros cuadrados aprox.', tipo: 'text', placeholder: 'Ej: 18 m²' },
+    id: 'Servicios de Hogar',
+    etiquetaCorta: 'Servicios de Hogar',
+    descripcion:
+      'Soluciones prácticas y seguras para el día a día de tu hogar: armado de muebles, instalación y mantención de artefactos, y trabajos menores de gasfitería y electricidad, ejecutados por personal calificado.',
+    normativa: [
+      'Instalaciones de gas (calefont y artefactos): Decreto Supremo N° 66 (Reglamento de Instalaciones Interiores y Medidores de Gas), fiscalizado por la SEC. Solo puede ejecutarlo un instalador autorizado con licencia SEC vigente. Está prohibida la instalación en baños y dormitorios.',
+      'Instalaciones eléctricas: Reglamento de Instalaciones de Consumo (RIC) de la SEC. Se exige circuito exclusivo, protección diferencial de 30 mA y puesta a tierra cuando corresponda.',
+      'NCh 930: Instalaciones interiores de gas.',
     ],
   },
   {
-    id: 'armado-muebles',
-    categoria: 'Hogar, Muebles y Calefont',
-    titulo: 'Armado de muebles',
-    subtitulo: 'Clósets, cocinas, escritorios, repisas y anclajes',
-    detalleLargo: 'Armado profesional de muebles en caja (RTA), instalación de muebles murales, clósets y fijaciones seguras.',
-    incluye: ['Armado completo según manual', 'Nivelación de puertas y cajones', 'Anclaje a muro si requiere'],
-    imagen: '/img1.jpeg',
-    tono: 'naranjo',
-    camposExtra: [
-      { id: 'tipoMueble', label: 'Tipo de mueble', tipo: 'select', opciones: ['Clóset / Ropero', 'Muebles de cocina', 'Escritorio / Rack TV', 'Varios muebles'] },
-      { id: 'cantidad', label: 'Cantidad de muebles', tipo: 'select', opciones: ['1 mueble', '2 a 3 muebles', '4 o más muebles'] },
+    id: 'Ventanas',
+    etiquetaCorta: 'Ventanas',
+    descripcion:
+      'Fabricación, instalación y mantención de ventanas de alta eficiencia energética (termopanel, PVC y aluminio con ruptura de puente térmico), orientadas a mejorar el confort térmico y reducir el consumo de energía en tu vivienda.',
+    normativa: [
+      'Artículo 4.1.10 de la OGUC (Reglamentación Térmica actualizada por DS 15/2024, vigente desde noviembre 2025): establece exigencias de transmitancia térmica (valor U), resistencia térmica, control de condensación, infiltraciones y porcentaje máximo de ventanas según orientación y zona térmica (9 zonas).',
+      'NCh 853: Cálculo de transmitancia térmica de la envolvente.',
+      'NCh 523: Ventanas de aluminio y PVC.',
+      'NCh 135 y NCh 132: Vidrios de seguridad (cuando corresponda). También se relaciona con la Ley 21.305 de Eficiencia Energética y la Calificación Energética de Viviendas (CEV).',
     ],
   },
   {
-    id: 'instalacion-calefont',
-    categoria: 'Hogar, Muebles y Calefont',
-    titulo: 'Instalación de calefont',
-    subtitulo: 'Instalación, recambio y mantención de calefont',
-    detalleLargo: 'Instalación segura, recambio de equipos antiguos, revisión de serpentín, encendido y ducto de evacuación.',
-    incluye: ['Prueba de estanqueidad y presión', 'Revisión de evacuación de gases', 'Puesta en marcha'],
-    imagen: '/img4.jpeg',
-    tono: 'naranjo',
-    camposExtra: [
-      { id: 'accionCalefont', label: '¿Qué necesitas?', tipo: 'select', opciones: ['Instalación equipo nuevo', 'Recambio por equipo antiguo', 'Mantención / Reparación'] },
-      { id: 'tipoGas', label: 'Tipo de gas y tiro', tipo: 'select', opciones: ['Gas Licuado (cilindro) - Tiro natural', 'Gas Licuado - Tiro forzado', 'Gas Natural', 'No estoy seguro'] },
+    id: 'Regularizaciones',
+    etiquetaCorta: 'Regularizaciones',
+    descripcion:
+      'Gestionamos la regularización de viviendas, ampliaciones y redes sanitarias y de gas que se encuentran sin recepción definitiva, para que tu propiedad quede legalmente en regla ante la municipalidad y otros organismos.',
+    normativa: [
+      'Ley 20.898 (Ley del Mono) y sus modificaciones (incluyendo Ley 21.725): procedimiento simplificado para regularizar viviendas y ampliaciones construidas antes de fechas establecidas. Permite obtener permiso y recepción en un solo trámite ante la DOM, sujeto a requisitos de habitabilidad y no afectación de terceros.',
+      'LGUC y OGUC para regularizaciones por vía ordinaria cuando no aplica la Ley del Mono.',
+      'Redes de gas: DS N° 66 (SEC) y NCh 930.',
+      'Alcantarillado y aguas servidas: DS N° 50 (RIDAA) y normas del MINSAL / SISS. En proyectos sanitarios se requiere inscripción como proyectista cuando corresponda (Seremi de Salud).',
     ],
   },
   {
-    id: 'gasfiteria-hogar',
-    categoria: 'Hogar, Muebles y Calefont',
-    titulo: 'Gasfitería y reparaciones del hogar',
-    subtitulo: 'Fugas de agua, llaves, artefactos y ajustes generales',
-    detalleLargo: 'Solución rápida a filtraciones, cambio de grifería, WC, lavamanos, sifones y mantenciones domiciliarias.',
-    incluye: ['Diagnóstico en terreno', 'Reparación y sellado', 'Prueba de funcionamiento'],
-    imagen: '/img2.jpeg',
-    tono: 'naranjo',
-    camposExtra: [
-      { id: 'urgencia', label: 'Nivel de urgencia', tipo: 'select', opciones: ['Normal (coordinar día)', 'Urgente (filtración activa)'] },
-      { id: 'artefacto', label: 'Área o artefacto', tipo: 'select', opciones: ['Baño (WC / Lavamanos / Ducha)', 'Cocina (Lavaplatos / Llaves)', 'Red exterior / Patio', 'Otro'] },
+    id: 'Jardinería',
+    etiquetaCorta: 'Jardinería',
+    descripcion:
+      'Diseño, ejecución y mantención de jardines y áreas verdes, con enfoque en especies adecuadas al clima local, riego eficiente y soluciones prácticas para el hogar o conjuntos habitacionales.',
+    normativa: [
+      'En proyectos asociados a obras de construcción o loteos: artículos de la OGUC relacionados con áreas verdes y cesiones.',
+      'Manual de Áreas Verdes del MINVU y ordenanzas municipales locales (con énfasis en eficiencia hídrica y especies adecuadas).',
+      'Sistemas de riego tecnificado: NCh 3293, NCh 3319 y NCh 3320 (cuando aplique). En zonas con vegetación nativa se consideran criterios de CONAF y protección de bosque nativo.',
     ],
   },
   {
-    id: 'instalacion-ventanas',
-    categoria: 'Ventanas',
-    titulo: 'Instalación de ventanas',
-    subtitulo: 'Colocación, nivelación y sellado de ventanas',
-    detalleLargo: 'Instalación precisa de ventanas en aluminio o PVC con sellado perimetral térmico y acústico.',
-    incluye: ['Nivelación y fijación', 'Sellado exterior e interior', 'Ajuste de cierre y hojas'],
-    imagen: '/img3.jpeg',
-    tono: 'azul',
-    camposExtra: [
-      { id: 'materialVentana', label: 'Materialidad', tipo: 'select', opciones: ['Aluminio', 'Termopanel / PVC', 'Madera', 'Por definir'] },
-      { id: 'cantidadVentanas', label: 'Cantidad y medidas aprox.', tipo: 'text', placeholder: 'Ej: 3 ventanas de 1.50 x 1.20 m' },
-    ],
-  },
-  {
-    id: 'mantencion-ventanas',
-    categoria: 'Ventanas',
-    titulo: 'Mantención de ventanas',
-    subtitulo: 'Regulación, ajustes, burletes y lubricación',
-    detalleLargo: 'Mejora el deslizamiento, cierre hermético y aislación cambiando carros, felpas, burletes y regulando hojas.',
-    incluye: ['Limpieza de rieles', 'Regulación de carros y bisagras', 'Revisión de sellos y burletes'],
-    imagen: '/img1.jpeg',
-    tono: 'azul',
-    camposExtra: [
-      { id: 'cantidadVentanas', label: 'Cantidad de ventanas a mantener', tipo: 'select', opciones: ['1 a 2 ventanas', '3 a 5 ventanas', 'Casa completa (6 o más)'] },
-      { id: 'problemaVentana', label: 'Detalle principal', tipo: 'select', opciones: ['Cuesta deslizar / abrir', 'Entra aire o ruido', 'Mantención preventiva general'] },
-    ],
-  },
-  {
-    id: 'reparacion-ventanas',
-    categoria: 'Ventanas',
-    titulo: 'Reparación de ventanas',
-    subtitulo: 'Filtraciones, cierres, vidrios y herrajes',
-    detalleLargo: 'Reparación de pestillos, quicios, brazos proyectantes, cambio de vidrios quebrados y sellado contra lluvia.',
-    incluye: ['Revisión de herrajes y cierres', 'Sellado contra filtraciones', 'Ajuste final'],
-    imagen: '/img4.jpeg',
-    tono: 'azul',
-    camposExtra: [
-      { id: 'fallaVentana', label: '¿Qué falla presenta?', tipo: 'select', opciones: ['Cierre / Pestillo roto', 'Filtración de agua', 'Vidrio trizado o roto', 'Descuadre / No cierra bien'] },
-      { id: 'cantidadVentanas', label: 'Cantidad afectada', tipo: 'text', placeholder: 'Ej: 2 ventanas' },
-    ],
-  },
-  {
-    id: 'regularizaciones',
-    categoria: 'Regularizaciones y Alcantarillado',
-    titulo: 'Regularizaciones',
-    subtitulo: 'Gestión y apoyo en regularizaciones de obra',
-    detalleLargo: 'Levantamiento planimétrico, revisión normativa y gestión de carpetas para regularizar ampliaciones o viviendas.',
-    incluye: ['Revisión de antecedentes', 'Levantamiento en terreno', 'Acompañamiento en trámite municipal'],
-    imagen: '/img2.jpeg',
-    tono: 'naranjo',
-    camposExtra: [
-      { id: 'tipoPropiedad', label: 'Tipo de propiedad', tipo: 'select', opciones: ['Vivienda urbana', 'Parcela / Sector rural', 'Local comercial / Galpón'] },
-      { id: 'tienePlanos', label: '¿Cuenta con planos anteriores?', tipo: 'select', opciones: ['No tengo planos', 'Tengo planos antiguos', 'No estoy seguro'] },
-    ],
-  },
-  {
-    id: 'alcantarillado',
-    categoria: 'Regularizaciones y Alcantarillado',
-    titulo: 'Alcantarillado',
-    subtitulo: 'Instalación, reparación y soluciones sanitarias',
-    detalleLargo: 'Construcción de redes de alcantarillado, cámaras de inspección, fosas sépticas, drenes y reparación de ductos.',
-    incluye: ['Evaluación de pendientes y terreno', 'Trazado y excavación', 'Conexión y pruebas hidráulicas'],
-    imagen: '/img3.jpeg',
-    tono: 'naranjo',
-    camposExtra: [
-      { id: 'tipoSanitario', label: 'Tipo de trabajo sanitario', tipo: 'select', opciones: ['Fosa séptica y drenes', 'Red de alcantarillado nueva', 'Reparación / Destape / Cámara', 'Proyecto sanitario'] },
-      { id: 'sectorTerreno', label: 'Tipo de sector', tipo: 'select', opciones: ['Urbano (con red pública)', 'Rural / Parcela'] },
+    id: 'Asesorías e Inspecciones',
+    etiquetaCorta: 'Asesorías e Insp.',
+    descripcion:
+      'Servicios técnicos especializados de asesoría, inspección y control de calidad para obras de construcción, entrega de viviendas y eficiencia energética. Contamos con respaldo profesional de Ingeniero Constructor para entregar informes técnicos confiables y orientados a la toma de decisiones.',
+    normativa: [
+      'Revisiones pre-entrega: Protocolo de Inspección de la Vivienda Terminada y Manual de Tolerancias de la Cámara Chilena de la Construcción (CChC), OGUC y LGUC. El Artículo 18 de la LGUC establece los plazos de responsabilidad del primer vendedor (10 años estructura, 5 años instalaciones, 3 años terminaciones).',
+      'Inspección Técnica de Obras (ITO): Ley 20.703 y Registro Nacional de Inspectores Técnicos de Obras del MINVU. Requiere título profesional habilitante (Ingeniero Constructor, Arquitecto, Ingeniero Civil o Constructor Civil) e independencia respecto del constructor.',
+      'Control de calidad: Normas Chilenas oficiales (NCh 170 hormigón, NCh 430 hormigón armado, NCh 1928 albañilería, NCh 163 áridos, entre otras) y Manual de Control de Calidad de Obra del MINVU.',
+      'Eficiencia energética: Art. 4.1.10 OGUC (Reglamentación Térmica vigente desde noviembre 2025), Ley 21.305 sobre Eficiencia Energética y Calificación Energética de Viviendas (CEV – Decreto N° 5 de 2024, obligatoria para viviendas nuevas desde octubre 2025). NCh 853 y NCh 1079.',
     ],
   },
 ];
+
+function crearServiciosPorCategoria(
+  categoria: CategoriaServicio,
+  items: { id: string; titulo: string; subtitulo: string }[]
+): ServicioCatalogo[] {
+  const info = CATEGORIAS_INFO.find((c) => c.id === categoria)!;
+  return items.map((item) => ({
+    ...item,
+    categoria,
+    descripcion: info.descripcion,
+    normativa: info.normativa,
+  }));
+}
+
+export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
+  ...crearServiciosPorCategoria('Construcción', [
+    {
+      id: 'const-ampliaciones',
+      titulo: 'Construcción de ampliaciones y segundos pisos',
+      subtitulo: 'Obra gruesa y terminaciones bajo normativa',
+    },
+    {
+      id: 'const-viviendas',
+      titulo: 'Construcción de viviendas',
+      subtitulo: 'Proyectos habitacionales con respaldo técnico',
+    },
+    {
+      id: 'const-remodelaciones',
+      titulo: 'Remodelaciones interiores y exteriores',
+      subtitulo: 'Renovación estructural y estética de espacios',
+    },
+    {
+      id: 'const-alcantarillado',
+      titulo: 'Construcción de red de alcantarillado particular y planta de aguas grises',
+      subtitulo: 'Soluciones sanitarias domiciliarias y tratamiento',
+    },
+    {
+      id: 'const-agua',
+      titulo: 'Construcción de red de agua',
+      subtitulo: 'Desde pozo hasta las distintas líneas del hogar',
+    },
+    {
+      id: 'const-gas',
+      titulo: 'Construcción de red de gas',
+      subtitulo: 'Trazado y ejecución bajo normativa SEC',
+    },
+    {
+      id: 'const-deck-terrazas',
+      titulo: 'Construcción de deck y terrazas',
+      subtitulo: 'Estructuras exteriores en madera y otros materiales',
+    },
+    {
+      id: 'const-piscinas',
+      titulo: 'Construcción de piscinas',
+      subtitulo: 'Ejecución integral y obras complementarias',
+    },
+    {
+      id: 'const-paisajismo',
+      titulo: 'Construcción de paisajismo',
+      subtitulo: 'Obras exteriores y habilitación de entornos',
+    },
+  ]),
+
+  ...crearServiciosPorCategoria('Servicios de Hogar', [
+    {
+      id: 'hogar-muebles',
+      titulo: 'Armado e instalación de muebles',
+      subtitulo: 'Closets, cocinas, estantes y mobiliario',
+    },
+    {
+      id: 'hogar-calefont',
+      titulo: 'Instalación y cambio de calefont',
+      subtitulo: 'Ejecutado por instalador autorizado SEC',
+    },
+    {
+      id: 'hogar-artefactos',
+      titulo: 'Instalación de lavadoras, secadoras, lavavajillas y otros artefactos',
+      subtitulo: 'Conexión segura y puesta en marcha',
+    },
+    {
+      id: 'hogar-gas-agua',
+      titulo: 'Instalaciones menores de gas y agua',
+      subtitulo: 'Ajustes, llaves, conexiones y puntos domiciliarios',
+    },
+    {
+      id: 'hogar-reparaciones',
+      titulo: 'Reparaciones y mantenciones de artefactos del hogar',
+      subtitulo: 'Diagnóstico y mantenimiento preventivo/correctivo',
+    },
+  ]),
+
+  ...crearServiciosPorCategoria('Ventanas', [
+    {
+      id: 'vent-termopanel',
+      titulo: 'Fabricación e instalación de ventanas termopanel (DVH)',
+      subtitulo: 'Doble vidriado hermético para aislación térmica y acústica',
+    },
+    {
+      id: 'vent-pvc-rpt',
+      titulo: 'Ventanas de PVC y aluminio con RPT',
+      subtitulo: 'Perfilería de alta eficiencia con Ruptura de Puente Térmico',
+    },
+    {
+      id: 'vent-cambio',
+      titulo: 'Cambio de ventanas existentes',
+      subtitulo: 'Recambio limpio y sellado perimetral técnico',
+    },
+    {
+      id: 'vent-mantencion',
+      titulo: 'Mantenciones, ajustes y reparación de herrajes y sellos',
+      subtitulo: 'Recuperación de hermeticidad y cierre suave',
+    },
+    {
+      id: 'vent-asesoria',
+      titulo: 'Asesoría en eficiencia energética y selección según zona térmica',
+      subtitulo: 'Cumplimiento Art. 4.1.10 OGUC y valor U',
+    },
+  ]),
+
+  ...crearServiciosPorCategoria('Regularizaciones', [
+    {
+      id: 'reg-ley-mono',
+      titulo: 'Regularización de viviendas y ampliaciones (Ley del Mono)',
+      subtitulo: 'Permiso y recepción simplificada ante la DOM',
+    },
+    {
+      id: 'reg-sin-permiso',
+      titulo: 'Regularización de casas construidas sin permiso',
+      subtitulo: 'Tramitación ordinaria o simplificada según caso',
+    },
+    {
+      id: 'reg-gas',
+      titulo: 'Proyectos y regularización de redes de gas',
+      subtitulo: 'Declaración y certificación bajo DS N° 66 (SEC)',
+    },
+    {
+      id: 'reg-alcantarillado',
+      titulo: 'Proyectos y regularización de alcantarillado y fosa séptica + drenes',
+      subtitulo: 'Aprobación sanitaria Seremi de Salud / RIDAA',
+    },
+    {
+      id: 'reg-planos',
+      titulo: 'Levantamiento y planos para regularización',
+      subtitulo: 'Planimetría técnica y expedientes municipales',
+    },
+  ]),
+
+  ...crearServiciosPorCategoria('Jardinería', [
+    {
+      id: 'jard-diseno',
+      titulo: 'Diseño y construcción de jardines',
+      subtitulo: 'Áreas verdes adaptadas al clima local',
+    },
+    {
+      id: 'jard-riego',
+      titulo: 'Instalación de sistemas de riego',
+      subtitulo: 'Riego tecnificado y eficiencia hídrica',
+    },
+    {
+      id: 'jard-plantacion',
+      titulo: 'Plantación de árboles, arbustos y césped',
+      subtitulo: 'Selección de especies y establecimiento vegetal',
+    },
+    {
+      id: 'jard-mantencion',
+      titulo: 'Mantención de áreas verdes',
+      subtitulo: 'Poda, corte, fertilización y cuidado periódico',
+    },
+    {
+      id: 'jard-suelos',
+      titulo: 'Mejoras de suelos y preparación de terreno',
+      subtitulo: 'Nivelación, sustratos y acondicionamiento',
+    },
+  ]),
+
+  ...crearServiciosPorCategoria('Asesorías e Inspecciones', [
+    {
+      id: 'insp-pre-entrega',
+      titulo: 'Revisiones pre-entrega de viviendas nuevas',
+      subtitulo: 'Casas y departamentos bajo Manual de Tolerancias CChC',
+    },
+    {
+      id: 'insp-asesorias',
+      titulo: 'Asesorías en construcción y regularizaciones',
+      subtitulo: 'Orientación técnica y normativa para tu proyecto',
+    },
+    {
+      id: 'insp-ito',
+      titulo: 'Inspecciones técnicas de obras (ITO)',
+      subtitulo: 'Supervisión durante la ejecución o al término de obra',
+    },
+    {
+      id: 'insp-calidad',
+      titulo: 'Control de calidad de materiales y procesos constructivos',
+      subtitulo: 'Verificación según Normas Chilenas oficiales',
+    },
+    {
+      id: 'insp-eficiencia',
+      titulo: 'Asesoría y evaluación en eficiencia energética de viviendas',
+      subtitulo: 'Evaluación térmica Art. 4.1.10 OGUC y CEV',
+    },
+    {
+      id: 'insp-informes',
+      titulo: 'Informes técnicos con respaldo fotográfico y observaciones priorizadas',
+      subtitulo: 'Documentación clara para toma de decisiones o postventa',
+    },
+  ]),
+];
+export const ALIAS_SERVICIOS: Record<
+  string,
+  { titulo: string; subtitulo: string; categoria: CategoriaServicio }
+> = {
+  'construccion-general': {
+    titulo: 'Construcción general',
+    subtitulo: 'Obras, ampliaciones, remodelaciones y proyectos bajo normativa',
+    categoria: 'Construcción',
+  },
+  'servicios-hogar-general': {
+    titulo: 'Servicios de hogar general',
+    subtitulo: 'Instalaciones, reparaciones, muebles, gasfitería y electricidad',
+    categoria: 'Servicios de Hogar',
+  },
+  'ventanas-general': {
+    titulo: 'Ventanas y eficiencia térmica',
+    subtitulo: 'Termopanel, PVC, aluminio RPT, mantención y asesoría',
+    categoria: 'Ventanas',
+  },
+  'regularizaciones-general': {
+    titulo: 'Regularizaciones y proyectos',
+    subtitulo: 'Trámites DOM, Ley del Mono, redes de gas y alcantarillado',
+    categoria: 'Regularizaciones',
+  },
+  'jardineria-general': {
+    titulo: 'Jardinería y áreas verdes',
+    subtitulo: 'Diseño, riego tecnificado, plantación y mantención',
+    categoria: 'Jardinería',
+  },
+  'inspecciones-general': {
+    titulo: 'Asesorías e inspecciones técnicas',
+    subtitulo: 'Pre-entrega, ITO, control de calidad e informes técnicos',
+    categoria: 'Asesorías e Inspecciones',
+  },
+};

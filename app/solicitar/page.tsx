@@ -13,235 +13,330 @@ import {
   Wrench,
   Image as ImageIcon,
   MessageCircle,
-  BellRing,
   AlertCircle,
 } from 'lucide-react';
 import MapaSeleccion, { CoordenadaMapa } from '@/app/components/MapaSeleccion';
 import { guardarSolicitud } from '@/lib/store';
-
-interface ServicioCatalogo {
-  id: string;
-  nombre: string;
-  categoria: string;
-  personaACargo: string;
-  descripcion: string;
-  imagen: string;
-  beneficios: string[];
-  opcionesCantidad: string[];
-  opcionesDetalle: string[];
-}
+import {
+  CATALOGO_SERVICIOS,
+  CATEGORIAS_INFO,
+  CategoriaServicio,
+  ServicioCatalogo,
+} from '@/lib/servicios';
 
 interface ResumenTicketEnviado {
   id: string;
   servicio: string;
   categoria: string;
-  personaACargo: string;
 }
 
 const WHATSAPP_CONTACTO_ESTUDIO = '56956568470';
 
-const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
-  {
-    id: 'mantencion-ventanas',
-    nombre: 'Mantención de ventanas',
-    categoria: 'VENTANAS',
-    personaACargo: 'Encargado de Ventanas y Terminaciones',
-    descripcion:
-      'Mejora el deslizamiento, cierre hermético y aislación cambiando carros, felpas, burletes y regulando hojas.',
-    imagen: '/img1.jpeg',
-    beneficios: [
-      'Limpieza de rieles',
-      'Regulación de carros y bisagras',
-      'Revisión de sellos y burletes',
-    ],
-    opcionesCantidad: ['1 a 2 ventanas', '3 a 5 ventanas', '6 o más ventanas'],
-    opcionesDetalle: [
-      'Cuesta deslizar / abrir',
-      'Entra aire, agua o ruido',
-      'Carro o cierre dañado',
-    ],
-  },
-  {
-    id: 'instalacion-calefont',
-    nombre: 'Instalación de calefont',
-    categoria: 'HOGAR Y CALEFONT',
-    personaACargo: 'Encargado de Hogar y Calefont',
-    descripcion:
-      'Instalación segura, revisión de ductos, conexiones de agua y gas, y prueba de funcionamiento.',
-    imagen: '/img2.jpeg',
-    beneficios: [
-      'Revisión de tiraje y ductos',
-      'Prueba de estanqueidad y encendido',
-      'Asesoría de uso seguro',
-    ],
-    opcionesCantidad: ['1 equipo', '2 equipos'],
-    opcionesDetalle: [
-      'Equipo nuevo por instalar',
-      'Reemplazo de calefont antiguo',
-      'Falla de encendido o presión',
-    ],
-  },
-  {
-    id: 'reparacion-electrica',
-    nombre: 'Reparación y revisión eléctrica',
-    categoria: 'CONSTRUCCIÓN',
-    personaACargo: 'Encargado de Construcción y Electricidad',
-    descripcion:
-      'Diagnóstico de cortocircuitos, cambio de enchufes, interruptores, luminarias y tableros.',
-    imagen: '/img3.jpeg',
-    beneficios: [
-      'Detección de fallas',
-      'Materiales normados',
-      'Prueba de circuitos',
-    ],
-    opcionesCantidad: [
-      '1 a 3 puntos',
-      '4 a 8 puntos',
-      'Tablero / circuito completo',
-    ],
-    opcionesDetalle: [
-      'Salta automático / diferencial',
-      'Enchufe o interruptor sin corriente',
-      'Instalación de lámpara o foco',
-    ],
-  },
-  {
-    id: 'alcantarillado-regularizacion',
-    nombre: 'Revisión de alcantarillado y planos',
-    categoria: 'REGULARIZACIONES Y ALCANTARILLADO',
-    personaACargo: 'Encargado de Regularizaciones y Alcantarillado',
-    descripcion:
-      'Evaluación técnica en terreno, levantamiento y apoyo en regularizaciones o desagües.',
-    imagen: '/img4.jpeg',
-    beneficios: [
-      'Visita técnica en terreno',
-      'Diagnóstico claro',
-      'Orientación documental',
-    ],
-    opcionesCantidad: ['Visita inicial', 'Proyecto completo'],
-    opcionesDetalle: [
-      'Obstrucción o mal olor',
-      'Regularización de vivienda / ampliación',
-      'Revisión de cámaras y descargas',
-    ],
-  },
-];
+const IMAGENES_FALLBACK = ['/img1.jpeg', '/img2.jpeg', '/img3.jpeg', '/img4.jpeg'];
 
-const IMAGENES_LOCALES = ['/img1.jpeg', '/img2.jpeg', '/img3.jpeg', '/img4.jpeg'];
+const ALIAS_SERVICIOS: Record<
+  string,
+  { titulo: string; subtitulo: string; categoria: CategoriaServicio }
+> = {
+  'construccion-general': {
+    titulo: 'Construcción general',
+    subtitulo: 'Obras, ampliaciones, remodelaciones y proyectos bajo normativa',
+    categoria: 'Construcción',
+  },
+  'servicios-hogar-general': {
+    titulo: 'Servicios de hogar general',
+    subtitulo: 'Instalaciones, reparaciones, muebles, gasfitería y electricidad',
+    categoria: 'Servicios de Hogar',
+  },
+  'ventanas-general': {
+    titulo: 'Ventanas y eficiencia térmica',
+    subtitulo: 'Termopanel, PVC, aluminio RPT, mantención y asesoría',
+    categoria: 'Ventanas',
+  },
+  'regularizaciones-general': {
+    titulo: 'Regularizaciones y proyectos',
+    subtitulo: 'Trámites DOM, Ley del Mono, redes de gas y alcantarillado',
+    categoria: 'Regularizaciones',
+  },
+  'jardineria-general': {
+    titulo: 'Jardinería y áreas verdes',
+    subtitulo: 'Diseño, riego tecnificado, plantación y mantención',
+    categoria: 'Jardinería',
+  },
+  'inspecciones-general': {
+    titulo: 'Asesorías e inspecciones técnicas',
+    subtitulo: 'Pre-entrega, ITO, control de calidad e informes técnicos',
+    categoria: 'Asesorías e Inspecciones',
+  },
+};
 
 const COMUNAS_COORDS: Record<string, [number, number]> = {
   Melipilla: [-33.6845, -71.2132],
+  Alhué: [-34.0278, -71.0986],
+  Chorombo: [-33.635, -71.335],
   Curacaví: [-33.4047, -71.1394],
   Talagante: [-33.6667, -70.9333],
   Peñaflor: [-33.6064, -70.8781],
   Buin: [-33.7325, -70.7428],
+  Paine: [-33.8086, -70.7414],
 };
 
-function formatearSlugATitulo(slug: string): string {
+function formatearSlug(slug: string): string {
   const limpio = decodeURIComponent(slug)
     .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
   if (!limpio) return 'Servicio técnico';
   return limpio.charAt(0).toUpperCase() + limpio.slice(1);
 }
 
-function inferirCategoriaDesdeTexto(texto: string): string {
+function inferirCategoriaDesdeTexto(texto: string): CategoriaServicio {
   const t = texto.toLowerCase();
   if (
     t.includes('ventana') ||
     t.includes('termopanel') ||
     t.includes('aluminio') ||
-    t.includes('puerta')
+    t.includes('pvc') ||
+    t.includes('rpt')
   ) {
-    return 'VENTANAS';
+    return 'Ventanas';
   }
   if (
+    t.includes('hogar') ||
     t.includes('calefont') ||
+    t.includes('mueble') ||
+    t.includes('lavadora') ||
     t.includes('gas') ||
-    t.includes('gasfiter') ||
-    t.includes('agua') ||
-    t.includes('hogar')
+    t.includes('agua')
   ) {
-    return 'HOGAR Y CALEFONT';
+    return 'Servicios de Hogar';
   }
   if (
-    t.includes('alcantarillado') ||
     t.includes('regulariz') ||
+    t.includes('alcantarillado') ||
+    t.includes('fosa') ||
     t.includes('plano') ||
-    t.includes('fosa')
+    t.includes('mono')
   ) {
-    return 'REGULARIZACIONES Y ALCANTARILLADO';
+    return 'Regularizaciones';
   }
-  return 'CONSTRUCCIÓN';
+  if (
+    t.includes('jardin') ||
+    t.includes('riego') ||
+    t.includes('cesped') ||
+    t.includes('césped') ||
+    t.includes('arbol') ||
+    t.includes('árbol')
+  ) {
+    return 'Jardinería';
+  }
+  if (
+    t.includes('inspecc') ||
+    t.includes('asesor') ||
+    t.includes('ito') ||
+    t.includes('pre-entrega') ||
+    t.includes('pre entrega') ||
+    t.includes('calidad') ||
+    t.includes('eficiencia')
+  ) {
+    return 'Asesorías e Inspecciones';
+  }
+  return 'Construcción';
 }
 
-function resolverServicioDesdeQuery(
+function obtenerOpcionesPorCategoria(categoria: CategoriaServicio): {
+  beneficios: string[];
+  opcionesCantidad: string[];
+  opcionesDetalle: string[];
+} {
+  switch (categoria) {
+    case 'Ventanas':
+      return {
+        beneficios: [
+          'Eficiencia térmica (Art. 4.1.10 OGUC)',
+          'Sellado y terminación limpia',
+          'Asesoría según orientación y zona',
+        ],
+        opcionesCantidad: ['1 a 2 ventanas', '3 a 5 ventanas', '6 o más ventanas'],
+        opcionesDetalle: [
+          'Fabricación e instalación nueva',
+          'Cambio de ventanas existentes',
+          'Mantención, ajustes, herrajes o sellos',
+        ],
+      };
+    case 'Servicios de Hogar':
+      return {
+        beneficios: [
+          'Ejecución segura y ordenada',
+          'Cumplimiento normativo SEC cuando aplica',
+          'Revisión y prueba de funcionamiento',
+        ],
+        opcionesCantidad: [
+          '1 equipo / mueble',
+          '2 a 3 unidades',
+          'Varios trabajos en el hogar',
+        ],
+        opcionesDetalle: [
+          'Instalación o cambio de artefacto/mueble',
+          'Reparación o mantención',
+          'Conexión menor de gas o agua',
+        ],
+      };
+    case 'Regularizaciones':
+      return {
+        beneficios: [
+          'Evaluación normativa (DOM / SEC / Salud)',
+          'Enfoque claro y documentado',
+          'Acompañamiento técnico',
+        ],
+        opcionesCantidad: [
+          'Evaluación inicial',
+          'Expediente / proyecto completo',
+        ],
+        opcionesDetalle: [
+          'Vivienda o ampliación (Ley del Mono / DOM)',
+          'Red de gas (DS N° 66 / SEC)',
+          'Alcantarillado / fosa séptica + drenes',
+        ],
+      };
+    case 'Jardinería':
+      return {
+        beneficios: [
+          'Criterio de eficiencia hídrica',
+          'Adecuación al clima y suelo local',
+          'Ejecución y terminación prolija',
+        ],
+        opcionesCantidad: [
+          'Sector o patio puntual',
+          'Jardín completo',
+          'Mantención periódica',
+        ],
+        opcionesDetalle: [
+          'Diseño o construcción de jardín',
+          'Sistema de riego / plantación',
+          'Mantención o preparación de suelo',
+        ],
+      };
+    case 'Asesorías e Inspecciones':
+      return {
+        beneficios: [
+          'Respaldo de Ingeniero Constructor',
+          'Criterios normativos (OGUC / CChC / SEC)',
+          'Informe técnico con respaldo fotográfico',
+        ],
+        opcionesCantidad: [
+          '1 inmueble / visita',
+          '2 a 3 revisiones',
+          'Seguimiento de obra / ITO',
+        ],
+        opcionesDetalle: [
+          'Revisión pre-entrega o recepción',
+          'Inspección técnica de obra (ITO) / calidad',
+          'Asesoría o eficiencia energética / informe',
+        ],
+      };
+    case 'Construcción':
+    default:
+      return {
+        beneficios: [
+          'Responsabilidad técnica y normativa',
+          'Ejecución en terreno coordinada',
+          'Alcance y plazos claros',
+        ],
+        opcionesCantidad: [
+          'Obra o mejora puntual',
+          'Ampliación / sector específico',
+          'Proyecto integral',
+        ],
+        opcionesDetalle: [
+          'Ampliación, remodelación o obra nueva',
+          'Red sanitaria, agua o gas',
+          'Deck, terraza, piscina o paisajismo',
+        ],
+      };
+  }
+}
+
+function resolverServicio(
   idParam: string | null,
   categoriaParam: string | null,
   servicioParam: string | null
-): ServicioCatalogo {
+): ServicioCatalogo & {
+  imagen: string;
+  beneficios: string[];
+  opcionesCantidad: string[];
+  opcionesDetalle: string[];
+} {
   const idLimpio = (idParam || '').trim().toLowerCase();
 
-  if (idLimpio) {
-    const encontrado = CATALOGO_SERVICIOS.find(
-      (s) => s.id.toLowerCase() === idLimpio
-    );
-    if (encontrado) {
-      return {
-        ...encontrado,
-        nombre: servicioParam?.trim() || encontrado.nombre,
-        categoria: categoriaParam?.trim().toUpperCase() || encontrado.categoria,
-      };
-    }
+  const exacto = CATALOGO_SERVICIOS.find(
+    (s) => s.id.toLowerCase() === idLimpio
+  );
 
-    const nombreDinamico =
-      servicioParam?.trim() || formatearSlugATitulo(idLimpio);
-    const categoriaDinamica =
-      categoriaParam?.trim().toUpperCase() ||
-      inferirCategoriaDesdeTexto(`${idLimpio} ${nombreDinamico}`);
+  const alias = idLimpio ? ALIAS_SERVICIOS[idLimpio] : undefined;
 
-    let hash = 0;
-    for (let i = 0; i < idLimpio.length; i++) {
-      hash = (hash + idLimpio.charCodeAt(i)) % IMAGENES_LOCALES.length;
-    }
+  const categoriaDesdeQuery = CATEGORIAS_INFO.find(
+    (c) => c.id.toLowerCase() === (categoriaParam || '').trim().toLowerCase()
+  )?.id;
 
-    return {
-      id: idLimpio,
-      nombre: nombreDinamico,
-      categoria: categoriaDinamica,
-      personaACargo: `Encargado de ${categoriaDinamica.toLowerCase()}`,
-      descripcion: `Solicitud de servicio para ${nombreDinamico.toLowerCase()} en el área de ${categoriaDinamica.toLowerCase()}.`,
-      imagen: IMAGENES_LOCALES[hash],
-      beneficios: [
-        'Atención coordinada',
-        'Evaluación clara',
-        'Seguimiento de solicitud',
-      ],
-      opcionesCantidad: [
-        '1 unidad / punto',
-        '2 a 5 unidades / puntos',
-        'Proyecto o varios',
-      ],
-      opcionesDetalle: [
-        'Instalación nueva',
-        'Reparación o mantención',
-        'Revisión / evaluación en terreno',
-      ],
-    };
-  }
+  const categoriaResuelta: CategoriaServicio =
+    categoriaDesdeQuery ||
+    exacto?.categoria ||
+    alias?.categoria ||
+    (idLimpio
+      ? inferirCategoriaDesdeTexto(`${idLimpio} ${servicioParam || ''}`)
+      : 'Construcción');
 
-  return CATALOGO_SERVICIOS[0];
+  const infoCat =
+    CATEGORIAS_INFO.find((c) => c.id === categoriaResuelta) || CATEGORIAS_INFO[0];
+
+  const tituloResuelto =
+    servicioParam?.trim() ||
+    exacto?.titulo ||
+    alias?.titulo ||
+    (idLimpio ? formatearSlug(idLimpio) : CATALOGO_SERVICIOS[0].titulo);
+
+  const subtituloResuelto =
+    exacto?.subtitulo || alias?.subtitulo || infoCat.descripcion;
+
+  const extras = obtenerOpcionesPorCategoria(categoriaResuelta);
+
+  const imagenResuelta =
+    (exacto as (ServicioCatalogo & { imagen?: string }) | undefined)?.imagen ||
+    IMAGENES_FALLBACK[
+    Math.abs(
+      tituloResuelto.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
+    ) % IMAGENES_FALLBACK.length
+    ];
+
+  return {
+    id: exacto?.id || idLimpio || CATALOGO_SERVICIOS[0].id,
+    titulo: tituloResuelto,
+    subtitulo: subtituloResuelto,
+    categoria: categoriaResuelta,
+    descripcion: infoCat.descripcion,
+    normativa: infoCat.normativa,
+    imagen: imagenResuelta,
+    ...extras,
+  };
 }
 
-function ContenidoSolicitar() {
+function FormularioSolicitarBase() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const servicioParam = searchParams.get('id');
   const categoriaParam = searchParams.get('categoria');
   const nombreServicioParam = searchParams.get('servicio');
 
+  useEffect(() => {
+    const idLimpio = (servicioParam || '').trim();
+    if (idLimpio) {
+      router.replace(`/${encodeURIComponent(idLimpio)}`);
+    }
+  }, [servicioParam, router]);
+
   const servicioSeleccionado = useMemo(() => {
-    return resolverServicioDesdeQuery(
+    return resolverServicio(
       servicioParam,
       categoriaParam,
       nombreServicioParam
@@ -290,6 +385,14 @@ function ContenidoSolicitar() {
   const [ticketEnviado, setTicketEnviado] =
     useState<ResumenTicketEnviado | null>(null);
 
+  if ((servicioParam || '').trim()) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-xs font-bold text-slate-500">
+        Redirigiendo...
+      </div>
+    );
+  }
+
   const limpiarFormulario = () => {
     setCantidad(servicioSeleccionado.opcionesCantidad[0]);
     setDetallePrincipal(servicioSeleccionado.opcionesDetalle[0]);
@@ -321,8 +424,8 @@ function ContenidoSolicitar() {
       lng: c[1],
       mapsUrl: direccionEscrita.trim()
         ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-            `${direccionEscrita.trim()}, ${nuevaComuna}, Chile`
-          )}`
+          `${direccionEscrita.trim()}, ${nuevaComuna}, Chile`
+        )}`
         : `https://www.google.com/maps?q=${c[0]},${c[1]}`,
     });
   };
@@ -362,7 +465,7 @@ function ContenidoSolicitar() {
     const sectorLimpio = sector.trim();
     const direccionLimpia = direccionEscrita.trim();
     const beneficiarioNombreLimpio = beneficiarioNombre.trim();
-    const beneficiarioTelefonoLimpio = beneficiarioTelefono.trim();
+    const digitosBeneficiario = beneficiarioTelefono.replace(/\D/g, '').slice(0, 8);
 
     if (clienteLimpio.length < 2) {
       setErrorValidacion('Ingresa tu nombre completo antes de enviar.');
@@ -390,11 +493,24 @@ function ContenidoSolicitar() {
       return;
     }
 
+    if (
+      paraOtraPersona &&
+      digitosBeneficiario.length > 0 &&
+      digitosBeneficiario.length !== 8
+    ) {
+      setErrorValidacion(
+        'Si ingresas el teléfono de contacto en sitio, debe tener 8 dígitos (ej: 12345678).'
+      );
+      return;
+    }
+
     setErrorValidacion(null);
     setEnviando(true);
 
     try {
       const telefonoCompleto = `+569${digitosLimpios}`;
+      const beneficiarioTelefonoFormateado =
+        digitosBeneficiario.length === 8 ? `+569${digitosBeneficiario}` : undefined;
 
       const partesDescripcion = [
         `[Detalles técnicos] • Cantidad: ${cantidad} • Detalle principal: ${detallePrincipal}`,
@@ -403,11 +519,10 @@ function ContenidoSolicitar() {
           ? `[Comentarios del cliente] ${observaciones.trim()}`
           : '',
         paraOtraPersona
-          ? `[Para otra persona] Beneficiario: ${beneficiarioNombreLimpio} ${
-              beneficiarioTelefonoLimpio
-                ? `(${beneficiarioTelefonoLimpio})`
-                : ''
-            }`
+          ? `[Para otra persona] Beneficiario: ${beneficiarioNombreLimpio} ${beneficiarioTelefonoFormateado
+            ? `(${beneficiarioTelefonoFormateado})`
+            : ''
+          }`
           : '',
       ]
         .filter(Boolean)
@@ -422,7 +537,7 @@ function ContenidoSolicitar() {
         comuna,
         sector: sectorFinal,
         categoria: servicioSeleccionado.categoria,
-        servicio: servicioSeleccionado.nombre,
+        servicio: servicioSeleccionado.titulo,
         descripcion: partesDescripcion,
         maps: coordsMapa.mapsUrl,
         foto: fotoDataUrl || undefined,
@@ -431,15 +546,14 @@ function ContenidoSolicitar() {
           ? beneficiarioNombreLimpio
           : undefined,
         beneficiarioTelefono: paraOtraPersona
-          ? beneficiarioTelefonoLimpio || undefined
+          ? beneficiarioTelefonoFormateado
           : undefined,
       });
 
       const resumen: ResumenTicketEnviado = {
         id: idGenerado,
-        servicio: servicioSeleccionado.nombre,
+        servicio: servicioSeleccionado.titulo,
         categoria: servicioSeleccionado.categoria,
-        personaACargo: servicioSeleccionado.personaACargo,
       };
 
       limpiarFormulario();
@@ -447,7 +561,9 @@ function ContenidoSolicitar() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       const mensaje =
-        err instanceof Error ? err.message : 'Error desconocido al enviar la solicitud';
+        err instanceof Error
+          ? err.message
+          : 'Error desconocido al enviar la solicitud';
       setErrorValidacion(mensaje);
     } finally {
       setEnviando(false);
@@ -552,7 +668,7 @@ function ContenidoSolicitar() {
                 <div className="md:col-span-4">
                   <img
                     src={servicioSeleccionado.imagen}
-                    alt={servicioSeleccionado.nombre}
+                    alt={servicioSeleccionado.titulo}
                     className="w-full h-44 md:h-48 object-cover rounded-2xl border border-slate-200"
                   />
                 </div>
@@ -561,10 +677,11 @@ function ContenidoSolicitar() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                        {servicioSeleccionado.nombre}
+                        {servicioSeleccionado.titulo}
                       </h1>
                       <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        {servicioSeleccionado.descripcion}
+                        {servicioSeleccionado.subtitulo ||
+                          servicioSeleccionado.descripcion}
                       </p>
                     </div>
 
@@ -602,7 +719,7 @@ function ContenidoSolicitar() {
               <div className="bg-slate-50/90 border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-4">
                 <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
                   <Wrench size={15} className="text-sky-700" /> Detalles de{' '}
-                  {servicioSeleccionado.nombre.toLowerCase()}
+                  {servicioSeleccionado.titulo.toLowerCase()}
                 </h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -649,7 +766,7 @@ function ContenidoSolicitar() {
                     rows={3}
                     value={observaciones}
                     onChange={(e) => setObservaciones(e.target.value)}
-                    placeholder={`Cuéntanos más detalles sobre ${servicioSeleccionado.nombre.toLowerCase()}...`}
+                    placeholder={`Cuéntanos más detalles sobre ${servicioSeleccionado.titulo.toLowerCase()}...`}
                     className="w-full p-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 outline-none focus:border-sky-700"
                   />
                 </div>
@@ -663,11 +780,10 @@ function ContenidoSolicitar() {
                   <button
                     type="button"
                     onClick={() => setParaOtraPersona(false)}
-                    className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
-                      !paraOtraPersona
+                    className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition ${!paraOtraPersona
                         ? 'bg-[#155E92] text-white border-[#155E92] shadow-xs'
                         : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     <User size={15} /> Para mí
                   </button>
@@ -675,11 +791,10 @@ function ContenidoSolicitar() {
                   <button
                     type="button"
                     onClick={() => setParaOtraPersona(true)}
-                    className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
-                      paraOtraPersona
+                    className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition ${paraOtraPersona
                         ? 'bg-[#155E92] text-white border-[#155E92] shadow-xs'
                         : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     <UsersRound size={15} /> Para otra persona
                   </button>
@@ -700,20 +815,34 @@ function ContenidoSolicitar() {
                         className="w-full p-3 rounded-xl border border-slate-300 bg-white text-sm outline-none"
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-800 mb-1">
-                        Teléfono de contacto en sitio (opcional)
-                      </label>
-                      <input
-                        type="tel"
-                        value={beneficiarioTelefono}
-                        onChange={(e) =>
-                          setBeneficiarioTelefono(e.target.value)
-                        }
-                        placeholder="+56912345678"
-                        className="w-full p-3 rounded-xl border border-slate-300 bg-white text-sm font-mono outline-none"
-                      />
-                    </div>
+                <div>
+                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 mb-1.5">
+                    Tu teléfono / WhatsApp (8 dígitos) *
+                  </label>
+                  <div className="flex rounded-xl border border-slate-300 overflow-hidden bg-white focus-within:border-sky-700">
+                    <span className="px-3 py-3 bg-slate-100 text-xs font-mono font-bold text-slate-700 border-r border-slate-300 flex items-center gap-1">
+                      <Phone size={13} /> +569
+                    </span>
+                    <input
+                      type="tel"
+                      required
+                      minLength={8}
+                      maxLength={8}
+                      pattern="[0-9]{8}"
+                      value={telefonoDigitos}
+                      onChange={(e) =>
+                        setTelefonoDigitos(
+                          e.target.value.replace(/\D/g, '').slice(0, 8)
+                        )
+                      }
+                      placeholder="12345678"
+                      className="w-full p-3 text-sm font-mono text-slate-900 outline-none"
+                    />
+                  </div>
+                  <span className="text-[11px] text-slate-500 mt-1 block">
+                    {telefonoDigitos.length}/8 dígitos
+                  </span>
+                </div>
                   </div>
                 )}
               </div>
@@ -834,7 +963,7 @@ function ContenidoSolicitar() {
               >
                 {enviando
                   ? 'Enviando solicitud...'
-                  : `Enviar solicitud de ${servicioSeleccionado.nombre}`}
+                  : `Enviar solicitud de ${servicioSeleccionado.titulo}`}
               </button>
             </form>
           </>
@@ -853,7 +982,7 @@ export default function SolicitarPage() {
         </div>
       }
     >
-      <ContenidoSolicitar />
+      <FormularioSolicitarBase />
     </Suspense>
   );
 }

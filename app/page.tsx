@@ -1,19 +1,28 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   Search,
   HardHat,
   Hammer,
   AppWindow,
   FileCheck2,
+  Trees,
+  ClipboardCheck,
   ChevronRight,
+  ChevronDown,
+  Scale,
   MapPin,
   Menu,
   X,
 } from 'lucide-react';
-import { CATALOGO_SERVICIOS, ServicioCatalogo } from '@/lib/servicios';
+import {
+  CATALOGO_SERVICIOS,
+  CATEGORIAS_INFO,
+  ServicioCatalogo,
+} from '@/lib/servicios';
 
 interface CategoriaSidebar {
   id: ServicioCatalogo['categoria'];
@@ -22,37 +31,64 @@ interface CategoriaSidebar {
   tono: 'azul' | 'naranjo';
 }
 
-const CATEGORIAS: CategoriaSidebar[] = [
-  {
-    id: 'Construcción',
-    nombre: 'Construcción',
+const ICONOS_Y_TONOS: Record<
+  ServicioCatalogo['categoria'],
+  { icono: React.ReactNode; tono: 'azul' | 'naranjo' }
+> = {
+  Construcción: {
     icono: <HardHat size={18} />,
     tono: 'azul',
   },
-  {
-    id: 'Hogar, Muebles y Calefont',
-    nombre: 'Hogar y Calefont',
+  'Servicios de Hogar': {
     icono: <Hammer size={18} />,
     tono: 'naranjo',
   },
-  {
-    id: 'Ventanas',
-    nombre: 'Ventanas',
+  Ventanas: {
     icono: <AppWindow size={18} />,
     tono: 'azul',
   },
-  {
-    id: 'Regularizaciones y Alcantarillado',
-    nombre: 'Reg. y Alcantarillado',
+  Regularizaciones: {
     icono: <FileCheck2 size={18} />,
     tono: 'naranjo',
   },
-];
+  Jardinería: {
+    icono: <Trees size={18} />,
+    tono: 'azul',
+  },
+  'Asesorías e Inspecciones': {
+    icono: <ClipboardCheck size={18} />,
+    tono: 'naranjo',
+  },
+};
 
-export default function Home() {
+const CATEGORIAS: CategoriaSidebar[] = CATEGORIAS_INFO.map((cat) => ({
+  id: cat.id,
+  nombre: cat.etiquetaCorta,
+  icono: ICONOS_Y_TONOS[cat.id].icono,
+  tono: ICONOS_Y_TONOS[cat.id].tono,
+}));
+
+function ContenidoInicio() {
+  const searchParams = useSearchParams();
+  const categoriaQuery = searchParams.get('categoria');
+
   const [busqueda, setBusqueda] = useState('');
   const [filtroCategoria, setFiltroCategoria] = useState<string>('TODAS');
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
+  const [normativaAbierta, setNormativaAbierta] = useState<
+    Record<string, boolean>
+  >({});
+
+  useEffect(() => {
+    if (
+      categoriaQuery &&
+      CATEGORIAS_INFO.some((c) => c.id === categoriaQuery)
+    ) {
+      setFiltroCategoria(categoriaQuery);
+    } else if (!categoriaQuery) {
+      setFiltroCategoria('TODAS');
+    }
+  }, [categoriaQuery]);
 
   const serviciosFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -82,10 +118,16 @@ export default function Home() {
     setMenuMovilAbierto(false);
   };
 
+  const toggleNormativa = (catId: string) => {
+    setNormativaAbierta((prev) => ({
+      ...prev,
+      [catId]: !prev[catId],
+    }));
+  };
+
   return (
     <div className="min-h-screen bg-[#F5F7FA] text-slate-900 flex flex-col justify-between font-sans">
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Botón para abrir categorías en móvil */}
         <div className="lg:hidden flex items-center justify-between bg-white rounded-2xl border border-slate-200 px-4 py-3">
           <span className="text-xs font-extrabold uppercase tracking-wider text-[#0B3554]">
             Categorías de servicio
@@ -100,14 +142,15 @@ export default function Home() {
           </button>
         </div>
 
-        {/* Menú Lateral de Categorías */}
         <aside
           className={`lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-4 space-y-3 lg:sticky lg:top-24 ${
             menuMovilAbierto ? 'block' : 'hidden lg:block'
           }`}
         >
           <div className="flex items-center justify-between px-1">
-            <h2 className="font-extrabold text-slate-900 text-base">Categorías</h2>
+            <h2 className="font-extrabold text-slate-900 text-base">
+              Categorías
+            </h2>
             {filtroCategoria !== 'TODAS' && (
               <button
                 type="button"
@@ -146,8 +189,12 @@ export default function Home() {
                       {cat.icono}
                     </span>
                     <div className="truncate">
-                      <p className="font-bold text-xs sm:text-sm truncate">{cat.nombre}</p>
-                      <p className="text-[11px] text-slate-500">{cantidad} servicios</p>
+                      <p className="font-bold text-xs sm:text-sm truncate">
+                        {cat.nombre}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {cantidad} servicios
+                      </p>
                     </div>
                   </div>
                 </button>
@@ -156,7 +203,6 @@ export default function Home() {
           </div>
         </aside>
 
-        {/* Contenido Principal a la Derecha */}
         <main className="lg:col-span-9 space-y-8 min-w-0">
           <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
             <span>Inicio</span>
@@ -169,10 +215,11 @@ export default function Home() {
           <section className="space-y-4">
             <div>
               <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                INCORP ESTUDIO — Servicios
+                INCORP ESTUDIO — Arquitectura Y Construcción
               </h1>
               <p className="text-slate-600 text-sm mt-1">
-                Construcción, armado de muebles, instalación de calefont, ventanas y regularizaciones.
+                Construcción, servicios de hogar, ventanas eficientes,
+                regularizaciones, jardinería y asesorías técnicas.
               </p>
             </div>
 
@@ -181,7 +228,7 @@ export default function Home() {
                 type="text"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="¿Qué servicio estás buscando? (ej. calefont, ventanas, alcantarillado...)"
+                placeholder="¿Qué servicio estás buscando? (ej. calefont, ventanas, regularización, ITO...)"
                 className="w-full bg-white border border-slate-200 focus:border-[#155E92] rounded-full py-3.5 pl-5 pr-14 text-sm text-slate-900 outline-none shadow-2xs"
               />
               <span className="absolute right-1.5 w-10 h-10 rounded-full bg-[#155E92] text-white flex items-center justify-center">
@@ -192,7 +239,9 @@ export default function Home() {
 
           {gruposVisibles.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-              <p className="font-bold text-slate-800">No encontramos servicios con ese filtro.</p>
+              <p className="font-bold text-slate-800">
+                No encontramos servicios con ese filtro.
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -207,40 +256,101 @@ export default function Home() {
           ) : (
             <div className="space-y-8">
               {gruposVisibles.map((grupo) => {
-                const catMeta = CATEGORIAS.find((c) => c.id === grupo.categoria);
+                const catMeta = CATEGORIAS.find(
+                  (c) => c.id === grupo.categoria
+                );
+                const infoDetalle = CATEGORIAS_INFO.find(
+                  (c) => c.id === grupo.categoria
+                );
                 const esNaranjo = catMeta?.tono === 'naranjo';
+                const mostrarNormativa = Boolean(
+                  normativaAbierta[grupo.categoria]
+                );
 
                 return (
                   <section
                     key={grupo.categoria}
                     className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className={`w-8 h-8 rounded-lg flex items-center justify-center text-white ${
-                            esNaranjo ? 'bg-[#B45309]' : 'bg-[#155E92]'
-                          }`}
-                        >
-                          {catMeta?.icono}
-                        </span>
-                        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
-                          {grupo.categoria}
-                        </h2>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center text-white ${
+                              esNaranjo ? 'bg-[#B45309]' : 'bg-[#155E92]'
+                            }`}
+                          >
+                            {catMeta?.icono}
+                          </span>
+                          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                            {grupo.categoria}
+                          </h2>
+                        </div>
+
+                        {filtroCategoria === 'TODAS' ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              seleccionarCategoria(grupo.categoria)
+                            }
+                            className="text-xs font-bold text-[#155E92] hover:underline inline-flex items-center gap-1 shrink-0"
+                          >
+                            Ver todo <ChevronRight size={14} />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => seleccionarCategoria('TODAS')}
+                            className="text-xs font-bold text-[#155E92] hover:underline shrink-0"
+                          >
+                            ← Todas las categorías
+                          </button>
+                        )}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => seleccionarCategoria(grupo.categoria)}
-                        className="text-xs font-bold text-[#155E92] hover:underline inline-flex items-center gap-1"
-                      >
-                        Ver todo <ChevronRight size={14} />
-                      </button>
+                      {infoDetalle && (
+                        <div className="space-y-2.5">
+                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            {infoDetalle.descripcion}
+                          </p>
+
+                          <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/70">
+                            <button
+                              type="button"
+                              onClick={() => toggleNormativa(grupo.categoria)}
+                              className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left text-xs font-bold text-[#0B3554] hover:bg-slate-100/80 transition"
+                            >
+                              <span className="inline-flex items-center gap-1.5">
+                                <Scale size={14} className="text-[#155E92]" />
+                                Normativa y leyes aplicables (
+                                {infoDetalle.normativa.length})
+                              </span>
+                              <ChevronDown
+                                size={15}
+                                className={`transition-transform ${
+                                  mostrarNormativa ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </button>
+
+                            {mostrarNormativa && (
+                              <ul className="px-4 pb-3.5 pt-1 list-disc pl-8 space-y-1.5 text-xs text-slate-700 border-t border-slate-200/80 bg-white">
+                                {infoDetalle.normativa.map((ley, idx) => (
+                                  <li key={idx} className="leading-relaxed">
+                                    {ley}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                       {grupo.items.map((srv) => {
-                        const url = `/solicitar?id=${encodeURIComponent(srv.id)}`;
+                        const url = `/${encodeURIComponent(srv.id)}`;
+                        const imagenSrc = (srv as { imagen?: string }).imagen;
 
                         return (
                           <Link
@@ -249,15 +359,17 @@ export default function Home() {
                             className="group rounded-2xl border border-slate-200 hover:border-[#155E92] bg-white overflow-hidden flex flex-col justify-between transition shadow-2xs hover:shadow-md"
                           >
                             <div>
-                              <div className="aspect-[16/10] w-full bg-slate-100 overflow-hidden">
-                                <img
-                                  src={srv.imagen}
-                                  alt={srv.titulo}
-                                  className="w-full h-full object-cover group-hover:scale-103 transition duration-300"
-                                />
-                              </div>
+                              {imagenSrc && (
+                                <div className="aspect-[16/10] w-full bg-slate-100 overflow-hidden">
+                                  <img
+                                    src={imagenSrc}
+                                    alt={srv.titulo}
+                                    className="w-full h-full object-cover group-hover:scale-103 transition duration-300"
+                                  />
+                                </div>
+                              )}
                               <div className="p-4 space-y-1">
-                                <h3 className="font-bold text-slate-900 text-base group-hover:text-[#155E92] transition">
+                                <h3 className="font-bold text-slate-900 text-sm sm:text-base group-hover:text-[#155E92] transition">
                                   {srv.titulo}
                                 </h3>
                                 <p className="text-xs text-slate-500 leading-relaxed">
@@ -298,7 +410,8 @@ export default function Home() {
               </p>
               <h3 className="text-xl font-black">Melipilla y alrededores</h3>
               <p className="text-xs sm:text-sm text-sky-100">
-                Atención en Melipilla, El Monte, Puangue, Chorombo y Alhué.
+                Atención en Melipilla, Santiago poniente, Buin, Paine, Talagante,
+                V y VI región.
               </p>
             </div>
             <Link
@@ -310,10 +423,20 @@ export default function Home() {
           </section>
         </main>
       </div>
-
-      <footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        <p>© 2026 INCORP ESTUDIO. Todos los derechos reservados.</p>
-      </footer>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center text-xs font-bold text-slate-500">
+          Cargando catálogo de servicios...
+        </div>
+      }
+    >
+      <ContenidoInicio />
+    </Suspense>
   );
 }
