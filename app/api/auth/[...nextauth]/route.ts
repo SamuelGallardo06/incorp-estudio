@@ -1,11 +1,10 @@
 import NextAuth from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
 
-const adminEmailEnv = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-
-const CORREOS_ADMINISTRADORES = [adminEmailEnv].filter(
-  (correo): correo is string => Boolean(correo)
-);
+const CORREOS_ADMINISTRADORES = (process.env.ADMIN_EMAIL || '')
+  .split(',')
+  .map((correo) => correo.trim().toLowerCase())
+  .filter(Boolean);
 
 export const authOptions = {
   providers: [
