@@ -132,13 +132,13 @@ export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
       id: 'const-alcantarillado',
       titulo: 'Construcción de red de alcantarillado particular y planta de aguas grises',
       subtitulo: 'Soluciones sanitarias domiciliarias y tratamiento',
-      imagen: '/obras/img-const-alcantarillado.webp', // #img-const-alcantarillado
+      imagen: '/obras/const-alcantarillado.jpg', // #img-const-alcantarillado
     },
     {
       id: 'const-agua',
       titulo: 'Construcción de red de agua',
       subtitulo: 'Desde pozo hasta las distintas líneas del hogar',
-      imagen: '/obras/img-const-agua.webp', // #img-const-agua
+      imagen: '/obras/const-agua.jpg', // #img-const-agua
     },
     {
       id: 'const-gas',
@@ -189,7 +189,7 @@ export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
       id: 'hogar-gas-agua',
       titulo: 'Instalaciones menores de gas y agua',
       subtitulo: 'Ajustes, llaves, conexiones y puntos domiciliarios',
-      imagen: '/obras/img-hogar-gas-agua.webp', // #img-hogar-gas-agua
+      imagen: '/obras/hogar-gas-agua.jpg', // #img-hogar-gas-agua
     }
   ]),
 
