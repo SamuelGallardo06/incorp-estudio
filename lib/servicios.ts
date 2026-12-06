@@ -297,37 +297,37 @@ export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
       id: 'insp-pre-entrega',
       titulo: 'Revisiones pre-entrega de viviendas nuevas',
       subtitulo: 'Casas y departamentos bajo Manual de Tolerancias CChC',
-      imagen: '/img2.jpeg', // #img-insp-pre-entrega
+      imagen: '/obras/img-insp-pre-entrega.jpg', // #img-insp-pre-entrega
     },
     {
       id: 'insp-asesorias',
       titulo: 'Asesorías en construcción y regularizaciones',
       subtitulo: 'Orientación técnica y normativa para tu proyecto',
-      imagen: '/img3.jpeg', // #img-insp-asesorias
+      imagen: '/obras/img-insp-asesorias.jpg', // #img-insp-asesorias
     },
     {
       id: 'insp-ito',
       titulo: 'Inspecciones técnicas de obras (ITO)',
       subtitulo: 'Supervisión durante la ejecución o al término de obra',
-      imagen: '/img4.jpeg', // #img-insp-ito
+      imagen: '/obras/img-insp-ito.jpg', // #img-insp-ito
     },
     {
       id: 'insp-calidad',
       titulo: 'Control de calidad de materiales y procesos constructivos',
       subtitulo: 'Verificación según Normas Chilenas oficiales',
-      imagen: '/img1.jpeg', // #img-insp-calidad
+      imagen: '/obras/img-insp-calidad.jpg', // #img-insp-calidad
     },
     {
       id: 'insp-eficiencia',
       titulo: 'Asesoría y evaluación en eficiencia energética de viviendas',
       subtitulo: 'Evaluación térmica Art. 4.1.10 OGUC y CEV',
-      imagen: '/img2.jpeg', // #img-insp-eficiencia
+      imagen: '/obras/img-insp-eficiencia.jpg', // #img-insp-eficiencia
     },
     {
       id: 'insp-informes',
       titulo: 'Informes técnicos con respaldo fotográfico y observaciones priorizadas',
       subtitulo: 'Documentación clara para toma de decisiones o postventa',
-      imagen: '/img3.jpeg', // #img-insp-informes
+      imagen: '/obras/img-insp-informes.jpg', // #img-insp-informes
     },
   ]),
 ];

@@ -18,12 +18,12 @@ import {
   MapPin,
   Menu,
   X,
-  ArrowRight,
   Camera,
   Bug,
   HelpCircle,
   CheckCircle2,
   Send,
+  Maximize2,
 } from 'lucide-react';
 import {
   CATALOGO_SERVICIOS,
@@ -43,40 +43,17 @@ interface SlidePortada {
   id: string;
   src: string;
   titulo: string;
-  subtitulo: string;
-  categoriaDestino: ServicioCatalogo['categoria'];
 }
 
-const SLIDES_PORTADA: SlidePortada[] = [
-  {
-    id: 'slide-1',
-    src: '/img1.jpeg',
-    titulo: 'IMAGEN 1',
-    subtitulo: 'Obras, ampliaciones y proyectos ejecutados con respaldo técnico',
-    categoriaDestino: 'Construcción',
-  },
-  {
-    id: 'slide-2',
-    src: '/img2.jpeg',
-    titulo: 'IMAGEN 2',
-    subtitulo: 'Remodelaciones, terminaciones y trabajos en terreno',
-    categoriaDestino: 'Servicios de Hogar',
-  },
-  {
-    id: 'slide-3',
-    src: '/img3.jpeg',
-    titulo: 'IMAGEN 3',
-    subtitulo: 'Aislación, sellado y terminaciones de alta durabilidad',
-    categoriaDestino: 'Ventanas',
-  },
-  {
-    id: 'slide-4',
-    src: '/img4.jpeg',
-    titulo: 'IMAGEN 4',
-    subtitulo: 'Patios, áreas verdes, normativas y respaldo profesional',
-    categoriaDestino: 'Jardinería',
-  },
-];
+const SLIDES_PORTADA: SlidePortada[] = Array.from({ length: 26 }, (_, index) => {
+  const numero = index + 1;
+
+  return {
+    id: `trabajo-${numero}`,
+    src: `/obras/trabajos/img${numero}.jpeg`,
+    titulo: `Trabajo Realizado #${numero} — INCORP ESTUDIO`,
+  };
+});
 
 const INTERVALO_CARRUSEL_MS = 4500;
 
@@ -390,6 +367,7 @@ function ContenidoInicio() {
   const [slideActiva, setSlideActiva] = useState(0);
   const [cambiandoSlide, setCambiandoSlide] = useState(false);
   const [pausarCarrusel, setPausarCarrusel] = useState(false);
+  const [fotoAmpliadaAbierta, setFotoAmpliadaAbierta] = useState(false);
 
   const refCatalogo = useRef<HTMLDivElement | null>(null);
   const timeoutSlideRef = useRef<number | null>(null);
@@ -446,7 +424,14 @@ function ContenidoInicio() {
   }, []);
 
   useEffect(() => {
-    if (!mostrarPortada || cargandoInicial || pausarCarrusel) return;
+    if (
+      !mostrarPortada ||
+      cargandoInicial ||
+      pausarCarrusel ||
+      fotoAmpliadaAbierta
+    ) {
+      return;
+    }
 
     const intervalo = window.setInterval(() => {
       setCambiandoSlide(true);
@@ -460,7 +445,38 @@ function ContenidoInicio() {
     }, INTERVALO_CARRUSEL_MS);
 
     return () => window.clearInterval(intervalo);
-  }, [mostrarPortada, cargandoInicial, pausarCarrusel]);
+  }, [mostrarPortada, cargandoInicial, pausarCarrusel, fotoAmpliadaAbierta]);
+
+  useEffect(() => {
+    if (!fotoAmpliadaAbierta) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setFotoAmpliadaAbierta(false);
+      } else if (e.key === 'ArrowRight') {
+        irASlide(slideActiva + 1);
+      } else if (e.key === 'ArrowLeft') {
+        irASlide(slideActiva - 1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [fotoAmpliadaAbierta, slideActiva]);
+
+  const miniaturasVisibles = useMemo(() => {
+    const total = SLIDES_PORTADA.length;
+    const cantidad = Math.min(4, total);
+
+    return Array.from({ length: cantidad }, (_, offset) => {
+      const idx = (slideActiva + offset) % total;
+      return {
+        slide: SLIDES_PORTADA[idx],
+        idx,
+        esSiguiente: offset === 1,
+      };
+    });
+  }, [slideActiva]);
 
   const serviciosFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -596,127 +612,149 @@ function ContenidoInicio() {
               className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs transition-all duration-300"
             >
               <div className="relative aspect-[16/9] sm:aspect-[21/10] w-full bg-slate-900 overflow-hidden">
-                <img
-                  src={portadaActual.src}
-                  alt={portadaActual.titulo}
-                  className={`w-full h-full object-cover transition-all duration-500 ${
-                    cambiandoSlide
-                      ? 'opacity-35 scale-105'
-                      : 'opacity-100 scale-100'
-                  }`}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent" />
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setFotoAmpliadaAbierta(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setFotoAmpliadaAbierta(true);
+                    }
+                  }}
+                  aria-label="Ampliar foto de portada"
+                  className="group/foto absolute inset-0 z-10 cursor-zoom-in"
+                >
+                  <img
+                    src={portadaActual.src}
+                    alt={portadaActual.titulo}
+                    className={`w-full h-full object-cover transition-all duration-500 ${
+                      cambiandoSlide
+                        ? 'opacity-35 scale-105'
+                        : 'opacity-100 scale-100 group-hover/foto:scale-[1.02]'
+                    }`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
+                </div>
 
                 <button
                   type="button"
-                  onClick={() => irASlide(slideActiva - 1)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    irASlide(slideActiva - 1);
+                  }}
                   aria-label="Imagen anterior"
-                  className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/50 hover:bg-slate-950/80 text-white items-center justify-center backdrop-blur-xs transition cursor-pointer"
+                  className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/55 hover:bg-slate-950/85 text-white items-center justify-center backdrop-blur-xs transition cursor-pointer"
                 >
                   <ChevronLeft size={18} />
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => irASlide(slideActiva + 1)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    irASlide(slideActiva + 1);
+                  }}
                   aria-label="Siguiente imagen"
-                  className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/50 hover:bg-slate-950/80 text-white items-center justify-center backdrop-blur-xs transition cursor-pointer"
+                  className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/55 hover:bg-slate-950/85 text-white items-center justify-center backdrop-blur-xs transition cursor-pointer"
                 >
                   <ChevronRight size={18} />
                 </button>
 
-                <div className="relative z-10 h-full p-5 sm:p-8 flex flex-col justify-between">
+                <div className="relative z-10 h-full p-5 sm:p-8 flex flex-col justify-between pointer-events-none">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs border border-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider">
                       <Camera size={13} /> Portada • {slideActiva + 1} /{' '}
                       {SLIDES_PORTADA.length}
                     </span>
 
-                    <div className="flex items-center gap-1.5">
-                      {SLIDES_PORTADA.map((s, idx) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => irASlide(idx)}
-                          aria-label={`Ir a diapositiva ${idx + 1}`}
-                          className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                            idx === slideActiva
-                              ? 'w-6 bg-white'
-                              : 'w-2 bg-white/45 hover:bg-white/75'
-                          }`}
-                        />
-                      ))}
+                    <div className="flex items-center gap-2 pointer-events-auto">
+                      <button
+                        type="button"
+                        onClick={() => setFotoAmpliadaAbierta(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/55 hover:bg-slate-950/80 backdrop-blur-xs border border-white/20 text-white text-[11px] font-bold transition cursor-pointer"
+                      >
+                        <Maximize2 size={12} />
+                        <span>Ver grande</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => irASlide(slideActiva - 1)}
+                        className="sm:hidden px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold"
+                      >
+                        Ant
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => irASlide(slideActiva + 1)}
+                        className="sm:hidden px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold"
+                      >
+                        Sig
+                      </button>
                     </div>
                   </div>
 
                   <div
-                    className={`flex flex-col md:flex-row md:items-end justify-between gap-4 transition-all duration-300 ${
+                    className={`max-w-2xl transition-all duration-300 ${
                       cambiandoSlide
                         ? 'opacity-0 translate-y-2'
                         : 'opacity-100 translate-y-0'
                     }`}
                   >
-                    <div className="space-y-1.5 max-w-2xl">
-                      <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
-                        {portadaActual.titulo}
-                      </h1>
-                      <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                        {portadaActual.subtitulo}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          seleccionarCategoria(portadaActual.categoriaDestino)
-                        }
-                        className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-xs border border-white/25 text-white text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer"
-                      >
-                        Ver categoría
-                      </button>
-                      <Link
-                        href="/solicitar"
-                        className="group inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#155E92] hover:bg-[#0F4770] text-white text-xs font-bold transition-all duration-200 active:scale-95 shadow-sm"
-                      >
-                        Pedir Servicio{' '}
-                        <ArrowRight
-                          size={14}
-                          className="transition-transform duration-200 group-hover:translate-x-1"
-                        />
-                      </Link>
-                    </div>
+                    <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+                      {portadaActual.titulo}
+                    </h1>
                   </div>
                 </div>
               </div>
 
-              <div className="p-3.5 sm:p-4 bg-slate-50/80 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {SLIDES_PORTADA.map((slide, idx) => {
-                  const activa = idx === slideActiva;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      onClick={() => irASlide(idx)}
-                      className={`group text-left rounded-2xl border p-1.5 transition-all duration-200 active:scale-[0.98] cursor-pointer ${
-                        activa
-                          ? 'border-[#155E92] bg-white ring-2 ring-[#155E92]/20 shadow-2xs'
-                          : 'border-slate-200 bg-white/80 hover:bg-white hover:border-slate-300'
-                      }`}
-                    >
-                      <div className="aspect-[16/9] w-full rounded-xl overflow-hidden bg-slate-200">
-                        <img
-                          src={slide.src}
-                          alt={slide.titulo}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-                      <p className="text-[11px] font-bold text-slate-800 truncate mt-1.5 px-1">
-                        {slide.titulo}
-                      </p>
-                    </button>
-                  );
-                })}
+              <div className="p-3.5 sm:p-4 bg-slate-50/80 border-t border-slate-200 space-y-2">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-[11px] font-bold text-slate-500">
+                    Haz clic en cualquier miniatura para verla y avanzar en la
+                    secuencia
+                  </span>
+                  <span className="text-[11px] font-bold text-[#155E92]">
+                    {slideActiva + 1} de {SLIDES_PORTADA.length}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {miniaturasVisibles.map(({ slide, idx, esSiguiente }) => {
+                    const activa = idx === slideActiva;
+                    return (
+                      <button
+                        key={`${slide.id}-pos-${idx}`}
+                        type="button"
+                        onClick={() => irASlide(idx)}
+                        className={`group text-left rounded-2xl border p-1.5 transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+                          activa
+                            ? 'border-[#155E92] bg-white ring-2 ring-[#155E92]/20 shadow-2xs'
+                            : esSiguiente
+                              ? 'border-sky-300 bg-white hover:border-[#155E92]'
+                              : 'border-slate-200 bg-white/80 hover:bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-slate-200">
+                          <img
+                            src={slide.src}
+                            alt={slide.titulo}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          {esSiguiente && (
+                            <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#155E92] text-white text-[10px] font-extrabold shadow-xs">
+                              Siguiente
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] font-bold text-slate-800 truncate mt-1.5 px-1">
+                          {slide.titulo}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </section>
           )}
@@ -949,6 +987,70 @@ function ContenidoInicio() {
           </div>
         </main>
       </div>
+
+      {fotoAmpliadaAbierta && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setFotoAmpliadaAbierta(false)}
+        >
+          <div
+            className="relative w-full max-w-5xl bg-slate-900 border border-white/15 rounded-3xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-white/10 text-white">
+              <div className="min-w-0">
+                <p className="text-sm sm:text-base font-black truncate">
+                  {portadaActual.titulo}
+                </p>
+                <p className="text-[11px] text-slate-300 truncate">
+                  Foto {slideActiva + 1} de {SLIDES_PORTADA.length}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setFotoAmpliadaAbierta(false)}
+                aria-label="Cerrar imagen ampliada"
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer shrink-0"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="relative bg-black flex items-center justify-center max-h-[75vh] overflow-hidden">
+              <button
+                type="button"
+                onClick={() => irASlide(slideActiva - 1)}
+                aria-label="Foto anterior"
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-950/65 hover:bg-slate-950/90 text-white flex items-center justify-center transition cursor-pointer"
+              >
+                <ChevronLeft size={20} />
+              </button>
+
+              <img
+                src={portadaActual.src}
+                alt={portadaActual.titulo}
+                className="max-h-[75vh] w-auto max-w-full object-contain"
+              />
+
+              <button
+                type="button"
+                onClick={() => irASlide(slideActiva + 1)}
+                aria-label="Foto siguiente"
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-950/65 hover:bg-slate-950/90 text-white flex items-center justify-center transition cursor-pointer"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+
+            <div className="px-4 sm:px-6 py-3.5 bg-slate-900/95 border-t border-white/10">
+              <span className="text-xs text-slate-300">
+                Usa las flechas o haz clic fuera para cerrar
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <BotonesSoporteInicio />
     </div>
