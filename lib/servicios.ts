@@ -20,6 +20,7 @@ export interface ServicioCatalogo {
   subtitulo: string;
   descripcion: string;
   normativa: string[];
+  imagen?: string;
 }
 
 export const CATEGORIAS_INFO: InfoCategoria[] = [
@@ -96,7 +97,7 @@ export const CATEGORIAS_INFO: InfoCategoria[] = [
 
 function crearServiciosPorCategoria(
   categoria: CategoriaServicio,
-  items: { id: string; titulo: string; subtitulo: string }[]
+  items: { id: string; titulo: string; subtitulo: string; imagen?: string }[]
 ): ServicioCatalogo[] {
   const info = CATEGORIAS_INFO.find((c) => c.id === categoria)!;
   return items.map((item) => ({
@@ -113,46 +114,55 @@ export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
       id: 'const-ampliaciones',
       titulo: 'Construcción de ampliaciones y segundos pisos',
       subtitulo: 'Obra gruesa y terminaciones bajo normativa',
+      imagen: '/obras/img-const-ampliaciones.webp', // #img-const-ampliaciones
     },
     {
       id: 'const-viviendas',
       titulo: 'Construcción de viviendas',
       subtitulo: 'Proyectos habitacionales con respaldo técnico',
+      imagen: '/obras/img-const-vivienda.webp', // #img-const-vivienda
     },
     {
       id: 'const-remodelaciones',
       titulo: 'Remodelaciones interiores y exteriores',
       subtitulo: 'Renovación estructural y estética de espacios',
+      imagen: '/obras/img-const-remodelaciones.webp', // #img-const-remodelaciones
     },
     {
       id: 'const-alcantarillado',
       titulo: 'Construcción de red de alcantarillado particular y planta de aguas grises',
       subtitulo: 'Soluciones sanitarias domiciliarias y tratamiento',
+      imagen: '/obras/img-const-alcantarillado.webp', // #img-const-alcantarillado
     },
     {
       id: 'const-agua',
       titulo: 'Construcción de red de agua',
       subtitulo: 'Desde pozo hasta las distintas líneas del hogar',
+      imagen: '/obras/img-const-agua.webp', // #img-const-agua
     },
     {
       id: 'const-gas',
       titulo: 'Construcción de red de gas',
       subtitulo: 'Trazado y ejecución bajo normativa SEC',
+      imagen: '/obras/img-const-gas.webp', // #img-const-gas
     },
     {
       id: 'const-deck-terrazas',
       titulo: 'Construcción de deck y terrazas',
       subtitulo: 'Estructuras exteriores en madera y otros materiales',
+      imagen: '/obras/img-const-deck-terrazas.webp', // #img-const-deck-terrazas
     },
     {
       id: 'const-piscinas',
       titulo: 'Construcción de piscinas',
       subtitulo: 'Ejecución integral y obras complementarias',
+      imagen: '/obras/img-const-piscinas.webp', // #img-const-piscinas
     },
     {
       id: 'const-paisajismo',
       titulo: 'Construcción de paisajismo',
       subtitulo: 'Obras exteriores y habilitación de entornos',
+      imagen: '/obras/img-const-paisajismo.webp', // #img-const-paisajismo
     },
   ]),
 
@@ -161,27 +171,26 @@ export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
       id: 'hogar-muebles',
       titulo: 'Armado e instalación de muebles',
       subtitulo: 'Closets, cocinas, estantes y mobiliario',
+      imagen: '/obras/img-hogar-muebles.webp', // #img-hogar-muebles
     },
     {
       id: 'hogar-calefont',
       titulo: 'Instalación y cambio de calefont',
       subtitulo: 'Ejecutado por instalador autorizado SEC',
+      imagen: '/obras/img-hogar-calefont.webp', // #img-hogar-calefont
     },
     {
       id: 'hogar-artefactos',
       titulo: 'Instalación de lavadoras, secadoras, lavavajillas y otros artefactos',
       subtitulo: 'Conexión segura y puesta en marcha',
+      imagen: '/obras/img-hogar-artefactos.webp', // #img-hogar-artefactos
     },
     {
       id: 'hogar-gas-agua',
       titulo: 'Instalaciones menores de gas y agua',
       subtitulo: 'Ajustes, llaves, conexiones y puntos domiciliarios',
-    },
-    {
-      id: 'hogar-reparaciones',
-      titulo: 'Reparaciones y mantenciones de artefactos del hogar',
-      subtitulo: 'Diagnóstico y mantenimiento preventivo/correctivo',
-    },
+      imagen: '/obras/img-hogar-gas-agua.webp', // #img-hogar-gas-agua
+    }
   ]),
 
   ...crearServiciosPorCategoria('Ventanas', [
@@ -189,26 +198,31 @@ export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
       id: 'vent-termopanel',
       titulo: 'Fabricación e instalación de ventanas termopanel (DVH)',
       subtitulo: 'Doble vidriado hermético para aislación térmica y acústica',
+      imagen: '/obras/img-vent-termopanel.webp', // #img-vent-termopanel
     },
     {
       id: 'vent-pvc-rpt',
       titulo: 'Ventanas de PVC y aluminio con RPT',
       subtitulo: 'Perfilería de alta eficiencia con Ruptura de Puente Térmico',
+      imagen: '/obras/img-vent-pvc-rpt.webp', // #img-vent-pvc-rpt
     },
     {
       id: 'vent-cambio',
       titulo: 'Cambio de ventanas existentes',
       subtitulo: 'Recambio limpio y sellado perimetral técnico',
+      imagen: '/obras/img-vent-cambio.webp', // #img-vent-cambio
     },
     {
       id: 'vent-mantencion',
       titulo: 'Mantenciones, ajustes y reparación de herrajes y sellos',
       subtitulo: 'Recuperación de hermeticidad y cierre suave',
+      imagen: '/obras/img-vent-mantencion.webp', // #img-vent-mantencion
     },
     {
       id: 'vent-asesoria',
       titulo: 'Asesoría en eficiencia energética y selección según zona térmica',
       subtitulo: 'Cumplimiento Art. 4.1.10 OGUC y valor U',
+      imagen: '/obras/img-vent-asesoria.webp', // #img-vent-asesoria
     },
   ]),
 
@@ -217,26 +231,31 @@ export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
       id: 'reg-ley-mono',
       titulo: 'Regularización de viviendas y ampliaciones (Ley del Mono)',
       subtitulo: 'Permiso y recepción simplificada ante la DOM',
+      imagen: '/obras/img-reg-ley-mono.webp', // #img-reg-ley-mono
     },
     {
       id: 'reg-sin-permiso',
       titulo: 'Regularización de casas construidas sin permiso',
       subtitulo: 'Tramitación ordinaria o simplificada según caso',
+      imagen: '/obras/img-reg-sin-permiso.webp', // #img-reg-sin-permiso
     },
     {
       id: 'reg-gas',
       titulo: 'Proyectos y regularización de redes de gas',
       subtitulo: 'Declaración y certificación bajo DS N° 66 (SEC)',
+      imagen: '/obras/img-reg-gas.webp', // #img-reg-gas
     },
     {
       id: 'reg-alcantarillado',
       titulo: 'Proyectos y regularización de alcantarillado y fosa séptica + drenes',
       subtitulo: 'Aprobación sanitaria Seremi de Salud / RIDAA',
+      imagen: '/obras/img-reg-alcantarillado.webp', // #img-reg-alcantarillado
     },
     {
       id: 'reg-planos',
       titulo: 'Levantamiento y planos para regularización',
       subtitulo: 'Planimetría técnica y expedientes municipales',
+      imagen: '/obras/img-reg-planos.webp', // #img-reg-planos
     },
   ]),
 
@@ -245,26 +264,31 @@ export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
       id: 'jard-diseno',
       titulo: 'Diseño y construcción de jardines',
       subtitulo: 'Áreas verdes adaptadas al clima local',
+      imagen: '/obras/img-jard-diseno.webp', // #img-jard-diseno
     },
     {
       id: 'jard-riego',
       titulo: 'Instalación de sistemas de riego',
       subtitulo: 'Riego tecnificado y eficiencia hídrica',
+      imagen: '/obras/img-jard-riego.webp', // #img-jard-riego
     },
     {
       id: 'jard-plantacion',
       titulo: 'Plantación de árboles, arbustos y césped',
       subtitulo: 'Selección de especies y establecimiento vegetal',
+      imagen: '/obras/img-jard-plantacion.webp', // #img-jard-plantacion
     },
     {
       id: 'jard-mantencion',
       titulo: 'Mantención de áreas verdes',
       subtitulo: 'Poda, corte, fertilización y cuidado periódico',
+      imagen: '/obras/img-jard-mantencion.webp', // #img-jard-mantencion
     },
     {
       id: 'jard-suelos',
       titulo: 'Mejoras de suelos y preparación de terreno',
       subtitulo: 'Nivelación, sustratos y acondicionamiento',
+      imagen: '/obras/img-jard-suelos.webp', // #img-jard-suelos
     },
   ]),
 
@@ -273,66 +297,79 @@ export const CATALOGO_SERVICIOS: ServicioCatalogo[] = [
       id: 'insp-pre-entrega',
       titulo: 'Revisiones pre-entrega de viviendas nuevas',
       subtitulo: 'Casas y departamentos bajo Manual de Tolerancias CChC',
+      imagen: '/img2.jpeg', // #img-insp-pre-entrega
     },
     {
       id: 'insp-asesorias',
       titulo: 'Asesorías en construcción y regularizaciones',
       subtitulo: 'Orientación técnica y normativa para tu proyecto',
+      imagen: '/img3.jpeg', // #img-insp-asesorias
     },
     {
       id: 'insp-ito',
       titulo: 'Inspecciones técnicas de obras (ITO)',
       subtitulo: 'Supervisión durante la ejecución o al término de obra',
+      imagen: '/img4.jpeg', // #img-insp-ito
     },
     {
       id: 'insp-calidad',
       titulo: 'Control de calidad de materiales y procesos constructivos',
       subtitulo: 'Verificación según Normas Chilenas oficiales',
+      imagen: '/img1.jpeg', // #img-insp-calidad
     },
     {
       id: 'insp-eficiencia',
       titulo: 'Asesoría y evaluación en eficiencia energética de viviendas',
       subtitulo: 'Evaluación térmica Art. 4.1.10 OGUC y CEV',
+      imagen: '/img2.jpeg', // #img-insp-eficiencia
     },
     {
       id: 'insp-informes',
       titulo: 'Informes técnicos con respaldo fotográfico y observaciones priorizadas',
       subtitulo: 'Documentación clara para toma de decisiones o postventa',
+      imagen: '/img3.jpeg', // #img-insp-informes
     },
   ]),
 ];
+
 export const ALIAS_SERVICIOS: Record<
   string,
-  { titulo: string; subtitulo: string; categoria: CategoriaServicio }
+  { titulo: string; subtitulo: string; categoria: CategoriaServicio; imagen?: string }
 > = {
   'construccion-general': {
     titulo: 'Construcción general',
     subtitulo: 'Obras, ampliaciones, remodelaciones y proyectos bajo normativa',
     categoria: 'Construcción',
+    imagen: '/img1.jpeg', // #img-alias-construccion-general
   },
   'servicios-hogar-general': {
     titulo: 'Servicios de hogar general',
     subtitulo: 'Instalaciones, reparaciones, muebles, gasfitería y electricidad',
     categoria: 'Servicios de Hogar',
+    imagen: '/img2.jpeg', // #img-alias-servicios-hogar-general
   },
   'ventanas-general': {
     titulo: 'Ventanas y eficiencia térmica',
     subtitulo: 'Termopanel, PVC, aluminio RPT, mantención y asesoría',
     categoria: 'Ventanas',
+    imagen: '/img3.jpeg', // #img-alias-ventanas-general
   },
   'regularizaciones-general': {
     titulo: 'Regularizaciones y proyectos',
     subtitulo: 'Trámites DOM, Ley del Mono, redes de gas y alcantarillado',
     categoria: 'Regularizaciones',
+    imagen: '/img4.jpeg', // #img-alias-regularizaciones-general
   },
   'jardineria-general': {
     titulo: 'Jardinería y áreas verdes',
     subtitulo: 'Diseño, riego tecnificado, plantación y mantención',
     categoria: 'Jardinería',
+    imagen: '/img1.jpeg', // #img-alias-jardineria-general
   },
   'inspecciones-general': {
     titulo: 'Asesorías e inspecciones técnicas',
     subtitulo: 'Pre-entrega, ITO, control de calidad e informes técnicos',
     categoria: 'Asesorías e Inspecciones',
+    imagen: '/img2.jpeg', // #img-alias-inspecciones-general
   },
 };

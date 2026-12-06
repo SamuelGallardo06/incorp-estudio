@@ -28,6 +28,7 @@ import {
   CheckCircle2,
   PlayCircle,
   ListTodo,
+  MessageSquareWarning,
 } from 'lucide-react';
 import {
   obtenerSolicitudes,
@@ -44,6 +45,8 @@ import {
   EstadoSolicitud,
   EstadoTrabajador,
 } from '@/lib/store';
+import { obtenerTicketsSoporte } from '@/lib/soporte';
+import PanelTicketsSoporte from '@/app/components/PanelTicketsSoporte';
 
 import dynamic from 'next/dynamic';
 
@@ -61,6 +64,7 @@ const Marker = dynamic(
 );
 
 type EtapaFlujo = 'POR_HACER' | 'EN_CURSO' | 'HECHO';
+type PestanaAdmin = 'agenda' | 'trabajadores' | 'soporte';
 
 const ESTADOS_TICKET: EstadoSolicitud[] = [
   'NUEVA',
@@ -208,11 +212,10 @@ function obtenerUrlMapsValida(
 export default function AdminDashboard() {
   const { data: session, status } = useSession();
 
-  const [pestanaActiva, setPestanaActiva] = useState<'agenda' | 'trabajadores'>(
-    'agenda'
-  );
+  const [pestanaActiva, setPestanaActiva] = useState<PestanaAdmin>('agenda');
   const [solicitudes, setSolicitudes] = useState<Solicitud[]>([]);
   const [trabajadores, setTrabajadores] = useState<Trabajador[]>([]);
+  const [cantidadSoporte, setCantidadSoporte] = useState<number>(0);
   const [filtroFlujo, setFiltroFlujo] = useState<'TODOS' | EtapaFlujo>('TODOS');
   const [busqueda, setBusqueda] = useState<string>('');
   const [avisoValidacion, setAvisoValidacion] = useState<string | null>(null);
@@ -232,6 +235,22 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     setHoyISO(obtenerHoyLocalISO());
+  }, []);
+
+  useEffect(() => {
+    const actualizarConteoSoporte = () => {
+      setCantidadSoporte(obtenerTicketsSoporte().length);
+    };
+    actualizarConteoSoporte();
+    window.addEventListener('incorp-soporte-actualizado', actualizarConteoSoporte);
+    window.addEventListener('storage', actualizarConteoSoporte);
+    return () => {
+      window.removeEventListener(
+        'incorp-soporte-actualizado',
+        actualizarConteoSoporte
+      );
+      window.removeEventListener('storage', actualizarConteoSoporte);
+    };
   }, []);
 
   useEffect(() => {
@@ -255,9 +274,11 @@ export default function AdminDashboard() {
       setTrabajadores(
         Array.isArray(dataTrabajadores) ? dataTrabajadores : []
       );
+      setCantidadSoporte(obtenerTicketsSoporte().length);
     } catch (err) {
       console.error('Error al cargar datos del panel:', err);
-      const mensaje = err instanceof Error ? err.message : 'Error al cargar datos del panel';
+      const mensaje =
+        err instanceof Error ? err.message : 'Error al cargar datos del panel';
       setErrorGlobal(mensaje);
     } finally {
       if (mostrarSpinner) setCargandoDatos(false);
@@ -310,7 +331,8 @@ export default function AdminDashboard() {
       const actualizadas = await actualizarEstadoSolicitud(id, nuevoEstado);
       setSolicitudes(Array.isArray(actualizadas) ? [...actualizadas] : []);
     } catch (err) {
-      const mensaje = err instanceof Error ? err.message : 'Error al cambiar estado';
+      const mensaje =
+        err instanceof Error ? err.message : 'Error al cambiar estado';
       setErrorGlobal(mensaje);
     }
   };
@@ -332,7 +354,8 @@ export default function AdminDashboard() {
       });
       setSolicitudes(Array.isArray(actualizadas) ? [...actualizadas] : []);
     } catch (err) {
-      const mensaje = err instanceof Error ? err.message : 'Error al actualizar agenda';
+      const mensaje =
+        err instanceof Error ? err.message : 'Error al actualizar agenda';
       setErrorGlobal(mensaje);
     }
   };
@@ -367,7 +390,8 @@ export default function AdminDashboard() {
         setTicketSeleccionadoId(null);
       }
     } catch (err) {
-      const mensaje = err instanceof Error ? err.message : 'Error al eliminar solicitud';
+      const mensaje =
+        err instanceof Error ? err.message : 'Error al eliminar solicitud';
       setErrorGlobal(mensaje);
     }
   };
@@ -384,7 +408,8 @@ export default function AdminDashboard() {
       setTrabajadores(Array.isArray(actualizados) ? [...actualizados] : []);
       window.alert('Trabajador eliminado con éxito.');
     } catch (err) {
-      const mensaje = err instanceof Error ? err.message : 'Error al eliminar trabajador';
+      const mensaje =
+        err instanceof Error ? err.message : 'Error al eliminar trabajador';
       setErrorGlobal(mensaje);
     }
   };
@@ -402,7 +427,8 @@ export default function AdminDashboard() {
       );
       setSolicitudes(Array.isArray(actualizadas) ? [...actualizadas] : []);
     } catch (err) {
-      const mensaje = err instanceof Error ? err.message : 'Error al asignar trabajador';
+      const mensaje =
+        err instanceof Error ? err.message : 'Error al asignar trabajador';
       setErrorGlobal(mensaje);
     }
   };
@@ -426,7 +452,8 @@ export default function AdminDashboard() {
       );
       window.alert('¡Trabajador registrado con éxito!');
     } catch (err) {
-      const mensaje = err instanceof Error ? err.message : 'Error al registrar trabajador';
+      const mensaje =
+        err instanceof Error ? err.message : 'Error al registrar trabajador';
       setErrorGlobal(mensaje);
     }
   };
@@ -442,7 +469,10 @@ export default function AdminDashboard() {
         Array.isArray(listaActualizada) ? [...listaActualizada] : []
       );
     } catch (err) {
-      const mensaje = err instanceof Error ? err.message : 'Error al cambiar estado del trabajador';
+      const mensaje =
+        err instanceof Error
+          ? err.message
+          : 'Error al cambiar estado del trabajador';
       setErrorGlobal(mensaje);
     }
   };
@@ -1066,30 +1096,41 @@ export default function AdminDashboard() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="inline-flex bg-white p-1 rounded-2xl border border-gray-200 shadow-2xs w-fit">
+          <div className="flex flex-wrap bg-white p-1 rounded-2xl border border-gray-200 shadow-2xs w-fit gap-1">
             <button
               type="button"
               onClick={() => setPestanaActiva('agenda')}
-              className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition ${
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition cursor-pointer ${
                 pestanaActiva === 'agenda'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-gray-700 hover:bg-gray-50'
               }`}
             >
-              <CalendarDays size={15} /> Agenda y Tickets (
-              {solicitudes.length})
+              <CalendarDays size={15} /> Agenda y Tickets ({solicitudes.length})
             </button>
 
             <button
               type="button"
               onClick={() => setPestanaActiva('trabajadores')}
-              className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition ${
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition cursor-pointer ${
                 pestanaActiva === 'trabajadores'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-gray-700 hover:bg-gray-50'
               }`}
             >
               <Users size={15} /> Trabajadores ({trabajadores.length})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPestanaActiva('soporte')}
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition cursor-pointer ${
+                pestanaActiva === 'soporte'
+                  ? 'bg-[#155E92] text-white shadow-xs'
+                  : 'text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              <MessageSquareWarning size={15} /> Dudas y Bugs ({cantidadSoporte})
             </button>
           </div>
 
@@ -1136,7 +1177,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {pestanaActiva === 'agenda' ? (
+        {pestanaActiva === 'agenda' && (
           <>
             <section className="bg-white rounded-3xl border border-gray-200 p-4 sm:p-5 shadow-2xs space-y-3">
               <button
@@ -1312,7 +1353,9 @@ export default function AdminDashboard() {
               </div>
             )}
           </>
-        ) : (
+        )}
+
+        {pestanaActiva === 'trabajadores' && (
           <section className="bg-white rounded-3xl border border-gray-200 p-5 sm:p-6 shadow-2xs space-y-6">
             <h1 className="text-lg font-black text-gray-900 flex items-center gap-2">
               <Wrench size={18} className="text-indigo-600" /> Gestión de
@@ -1404,6 +1447,8 @@ export default function AdminDashboard() {
             </div>
           </section>
         )}
+
+        {pestanaActiva === 'soporte' && <PanelTicketsSoporte />}
       </main>
 
       {ticketActivo && (
